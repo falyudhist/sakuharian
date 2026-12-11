@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SakuHarian - Catatan Keuangan & Jatah Harian</title>
+  
+  <!-- Pengaturan PWA & iOS Web App (Add to Home Screen Safari iPhone XR) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SakuHarian" />
+  <meta name="theme-color" content="#F2F2F7" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Phosphor Icons untuk ikon bersih ala iOS -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <style>
+    :root {
+      --ios-bg: #F2F2F7;
+      --ios-card: #FFFFFF;
+      --ios-blue: #007AFF;
+      --ios-green: #34C759;
+      --ios-red: #FF3B30;
+      --ios-orange: #FF9500;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    }
+
+    body {
+      background-color: var(--ios-bg);
+      color: #1C1C1E;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      overscroll-behavior-y: none;
+    }
+
+    /* Animasi Bottom Sheet / Drawer ala iOS */
+    .sheet-backdrop {
+      transition: opacity 0.28s ease;
+    }
+    .sheet-panel {
+      transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+
+    /* Custom Scrollbar tersembunyi untuk estetika mobile */
+    ::-webkit-scrollbar {
+      width: 0px;
+      background: transparent;
+    }
+
+    /* Efek tekan tombol ala iOS */
+    .ios-btn:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+    .ios-btn {
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-100">
+
+  <!-- Container Utama (Optimal di iPhone XR 414px hingga desktop) -->
+  <div class="max-w-md mx-auto min-h-screen flex flex-col">
+
+    <!-- Header / Navigation Bar ala iOS -->
+    <header class="sticky top-0 z-30 bg-[#F2F2F7]/85 backdrop-blur-md px-4 pt-3 pb-2 border-b border-black/5">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-gray-500 uppercase tracking-wider" id="headerDateLabel">Kamis, 10 Des 2026</p>
+          <h1 class="text-2xl font-bold tracking-tight text-gray-900">SakuHarian</h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <!-- Tombol Panduan iPhone -->
+          <button onclick="openModal('guideModal')" aria-label="Panduan Pasang di iPhone" class="ios-btn w-10 h-10 rounded-full bg-white shadow-sm border border-gray-200/70 flex items-center justify-center text-blue-600">
+            <i class="ph-bold ph-export text-lg"></i>
+          </button>
+          <!-- Tombol Pengaturan Budget & Backup -->
+          <button onclick="openModal('settingsModal')" aria-label="Pengaturan Budget" class="ios-btn w-10 h-10 rounded-full bg-white shadow-sm border border-gray-200/70 flex items-center justify-center text-gray-700">
+            <i class="ph-bold ph-sliders-horizontal text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pemilih Bulan & Info Budget Aktif -->
+      <div class="mt-3 flex items-center justify-between bg-white rounded-2xl p-2.5 shadow-sm border border-gray-100">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <i class="ph-fill ph-calendar-blank text-lg"></i>
+          </div>
+          <div>
+            <input type="month" id="monthSelector" onchange="handleMonthChange(this.value)" class="text-sm font-semibold text-gray-900 bg-transparent focus:outline-none cursor-pointer" />
+            <p class="text-[11px] text-gray-500" id="dailyBaseInfo">Jatah dasar: Rp 32.000 / hari • Mulai 10 Des</p>
+          </div>
+        </div>
+        <button onclick="openModal('settingsModal')" class="ios-btn text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl">
+          Atur Target
+        </button>
+      </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 px-4 pt-4 space-y-4">
+
+      <!-- KARTU UTAMA: JATAH HARI INI (ROLLOVER SMART CARD) -->
+      <section id="heroCard" class="rounded-3xl p-5 text-white shadow-lg transition-all duration-300 bg-gradient-to-br from-emerald-500 to-teal-600">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span id="statusBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/20 backdrop-blur-sm">
+                <i class="ph-fill ph-check-circle"></i> Aman & Surplus
+              </span>
+            </div>
+            <p class="text-white/85 text-xs font-medium mt-2.5" id="heroSubtitle">Sisa Jatah Pengeluaran Hari Ini</p>
+            <h2 id="todayRemainingDisplay" class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-0.5">Rp 32.258</h2>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center text-2xl">
+            <i id="heroIcon" class="ph-fill ph-wallet"></i>
+          </div>
+        </div>
+
+        <!-- Detail Perhitungan Rollover (Kemarin vs Hari Ini) -->
+        <div class="mt-4 pt-3.5 border-t border-white/20 grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-black/10 rounded-2xl p-2.5">
+            <p class="text-white/75 text-[11px]" id="rolloverLabel">Carry-over Kemarin</p>
+            <p id="rolloverAmountDisplay" class="font-bold text-sm mt-0.5">+Rp 0</p>
+          </div>
+          <div class="bg-black/10 rounded-2xl p-2.5">
+            <p class="text-white/75 text-[11px]" id="todaySpentLabel">Terpakai Hari Ini</p>
+            <p id="todaySpentDisplay" class="font-bold text-sm mt-0.5">Rp 0</p>
+          </div>
+        </div>
+
+        <!-- Penjelasan Singkat Otomatis -->
+        <p id="rolloverExplanation" class="mt-3 text-[11px] leading-relaxed text-white/90 bg-white/10 rounded-xl px-3 py-2">
+          Jatah dasar harian Rp 32.258. Belum ada pengeluaran hari ini.
+        </p>
+      </section>
+
+      <!-- GRID RINGKASAN BULANAN (3 KARTU) -->
+      <section class="grid grid-cols-3 gap-2.5">
+        <!-- Pemasukan -->
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
+          <div class="flex items-center gap-1 text-emerald-600 mb-1">
+            <i class="ph-bold ph-arrow-down-left text-sm"></i>
+            <span class="text-[11px] font-semibold">Pemasukan</span>
+          </div>
+          <p id="monthlyIncomeDisplay" class="text-xs sm:text-sm font-bold text-gray-900 truncate">Rp 0</p>
+        </div>
+
+        <!-- Pengeluaran -->
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
+          <div class="flex items-center gap-1 text-rose-600 mb-1">
+            <i class="ph-bold ph-arrow-up-right text-sm"></i>
+            <span class="text-[11px] font-semibold">Pengeluaran</span>
+          </div>
+          <p id="monthlyExpenseDisplay" class="text-xs sm:text-sm font-bold text-gray-900 truncate">Rp 0</p>
+        </div>
+
+        <!-- Sisa Target Bulanan -->
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
+          <div class="flex items-center gap-1 text-blue-600 mb-1">
+            <i class="ph-bold ph-piggy-bank text-sm"></i>
+            <span class="text-[11px] font-semibold">Sisa Target</span>
+          </div>
+          <p id="monthlyRemainingDisplay" class="text-xs sm:text-sm font-bold text-gray-900 truncate">Rp 1.000.000</p>
+        </div>
+      </section>
+
+      <!-- Progress Bar Budget Bulanan -->
+      <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100">
+        <div class="flex justify-between items-center text-xs mb-1.5">
+          <span class="font-semibold text-gray-700">Pemakaian Budget Bulanan</span>
+          <span id="budgetPercentText" class="font-bold text-gray-900">0% dari Rp 1.000.000</span>
+        </div>
+        <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+          <div id="budgetProgressBar" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <!-- RIWAYAT TRANSAKSI PER HARI -->
+      <section class="pt-1">
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <h3 class="text-base font-bold text-gray-900">Riwayat Transaksi</h3>
+          <span id="transactionCountBadge" class="text-xs font-medium text-gray-500">0 catatan</span>
+        </div>
+
+        <!-- Container Daftar Transaksi -->
+        <div id="transactionListContainer" class="space-y-3.5 pb-6">
+          <!-- Diisi via JavaScript -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Floating Bottom Action Bar ala iOS -->
+    <div class="fixed bottom-0 inset-x-0 z-30 bg-gradient-to-t from-[#F2F2F7] via-[#F2F2F7]/95 to-transparent pt-3 pb-4 px-4" style="padding-bottom: calc(16px + env(safe-area-inset-bottom));">
+      <div class="max-w-md mx-auto flex gap-2.5">
+        <button onclick="openAddTransaction('expense')" class="ios-btn flex-1 bg-gray-900 text-white font-semibold py-3.5 px-4 rounded-2xl shadow-lg shadow-gray-900/15 flex items-center justify-center gap-2 text-sm">
+          <i class="ph-bold ph-minus-circle text-lg text-rose-400"></i>
+          <span>Catat Pengeluaran</span>
+        </button>
+        <button onclick="openAddTransaction('income')" class="ios-btn bg-white text-emerald-700 border border-emerald-200 font-semibold py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-1.5 text-sm">
+          <i class="ph-bold ph-plus-circle text-lg text-emerald-600"></i>
+          <span>Masuk</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: TAMBAH TRANSAKSI (BOTTOM SHEET ALA iOS)                      -->
+  <!-- ===================================================================== -->
+  <div id="transactionModal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeModal('transactionModal')" class="sheet-backdrop fixed inset-0 bg-black/40 backdrop-blur-[2px] opacity-0"></div>
+    <div class="sheet-panel fixed inset-x-0 bottom-0 max-w-md mx-auto bg-white rounded-t-3xl shadow-2xl transform translate-y-full p-5">
+      <!-- Handle bar iOS -->
+      <div class="w-10 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
+      
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modalTxTitle" class="text-lg font-bold text-gray-900">Catat Pengeluaran</h3>
+        <button onclick="closeModal('transactionModal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+          <i class="ph-bold ph-x"></i>
+        </button>
+      </div>
+
+      <form id="transactionForm" onsubmit="saveTransaction(event)" class="space-y-4">
+        <!-- Segmented Control Jenis Transaksi -->
+        <div class="grid grid-cols-2 p-1 bg-gray-100 rounded-xl">
+          <button type="button" id="btnTypeExpense" onclick="setTxType('expense')" class="py-2 text-xs font-bold rounded-lg bg-white text-rose-600 shadow-sm transition-all">
+            Pengeluaran
+          </button>
+          <button type="button" id="btnTypeIncome" onclick="setTxType('income')" class="py-2 text-xs font-semibold rounded-lg text-gray-500 transition-all">
+            Pemasukan
+          </button>
+        </div>
+        <input type="hidden" id="txType" value="expense" />
+
+        <!-- Input Nominal Besar -->
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1">Nominal (Rp)</label>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg font-bold text-gray-400">Rp</span>
+            <input type="text" inputmode="numeric" id="txAmount" required placeholder="0" oninput="formatCurrencyInput(this)"
+              class="w-full pl-12 pr-4 py-3.5 bg-gray-50 border border-gray-200 rounded-2xl text-2xl font-extrabold text-gray-900 focus:outline-none focus:border-blue-500 focus:bg-white transition-colors" />
+          </div>
+          <!-- Tombol Cepat Nominal -->
+          <div class="flex gap-1.5 mt-2 overflow-x-auto pb-1">
+            <button type="button" onclick="addQuickAmount(5000)" class="ios-btn px-2.5 py-1 bg-gray-100 hover:bg-gray-200 rounded-lg text-xs font-semibold text-gray-700">+5rb</button>
+            <button type="button" onclick="addQuickAmount(10000)" class="ios-btn px-2.5 py-1 bg-gray-100 hover:bg-gray-200 rounded-lg text-xs font-semibold text-gray-700">+10rb</button>
+            <button type="button" onclick="addQuickAmount(15000)" class="ios-btn px-2.5 py-1 bg-gray-100 hover:bg-gray-200 rounded-lg text-xs font-semibold text-gray-700">+15rb</button>
+            <button type="button" onclick="addQuickAmount(20000)" class="ios-btn px-2.5 py-1 bg-gray-100 hover:bg-gray-200 rounded-lg text-xs font-semibold text-gray-700">+20rb</button>
+            <button type="button" onclick="addQuickAmount(50000)" class="ios-btn px-2.5 py-1 bg-gray-100 hover:bg-gray-200 rounded-lg text-xs font-semibold text-gray-700">+50rb</button>
+          </div>
+        </div>
+
+        <!-- Kategori & Tanggal -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">Kategori</label>
+            <select id="txCategory" class="w-full px-3 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-900 focus:outline-none focus:border-blue-500">
+              <option value="Makan/Minum">🍔 Makan/Minum</option>
+              <option value="Transport">🛵 Transport</option>
+              <option value="Belanja">🛍️ Belanja</option>
+              <option value="Tagihan">⚡ Tagihan</option>
+              <option value="Gaji/Uang Saku">💰 Gaji/Uang Saku</option>
+              <option value="Lainnya">📌 Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">Tanggal</label>
+            <input type="date" id="txDate" required class="w-full px-3 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-900 focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+
+        <!-- Keterangan -->
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1">Keterangan (Opsional)</label>
+          <input type="text" id="txNote" placeholder="Contoh: Nasi goreng, bensin, kopi..."
+            class="w-full px-3.5 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-blue-500" />
+        </div>
+
+        <button type="submit" id="submitTxBtn" class="ios-btn w-full py-3.5 rounded-2xl bg-blue-600 text-white font-bold text-sm shadow-lg shadow-blue-600/25">
+          Simpan Transaksi
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: PENGATURAN BUDGET & DATA                                     -->
+  <!-- ===================================================================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeModal('settingsModal')" class="sheet-backdrop fixed inset-0 bg-black/40 backdrop-blur-[2px] opacity-0"></div>
+    <div class="sheet-panel fixed inset-x-0 bottom-0 max-w-md mx-auto bg-white rounded-t-3xl shadow-2xl transform translate-y-full p-5 max-h-[90vh] overflow-y-auto">
+      <div class="w-10 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
+      
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-gray-900">Pengaturan Budget & Data</h3>
+        <button onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+          <i class="ph-bold ph-x"></i>
+        </button>
+      </div>
+
+      <!-- Form Target Budget -->
+      <div class="space-y-4">
+        <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-3.5 space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-blue-900 mb-1">Target Maksimal Pengeluaran Bulanan</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-gray-500">Rp</span>
+              <input type="text" inputmode="numeric" id="budgetInput" oninput="formatCurrencyInput(this); handleBudgetInputSync();"
+                class="w-full pl-10 pr-4 py-2.5 bg-white border border-blue-200 rounded-xl text-lg font-extrabold text-gray-900 focus:outline-none focus:border-blue-500" />
+            </div>
+          </div>
+
+          <!-- Jatah Dasar Harian -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-bold text-blue-900">Jatah Dasar Per Hari</label>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 cursor-pointer">
+                <input type="checkbox" id="autoDailyToggle" onchange="toggleAutoDaily()" class="rounded text-blue-600 focus:ring-0" />
+                <span>Hitung otomatis</span>
+              </label>
+            </div>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-gray-500">Rp</span>
+              <input type="text" inputmode="numeric" id="dailyBaseInput" oninput="formatCurrencyInput(this); updateBudgetPreview();"
+                class="w-full pl-10 pr-4 py-2 bg-white border border-blue-200 rounded-xl text-base font-bold text-gray-900 focus:outline-none focus:border-blue-500 disabled:bg-gray-100 disabled:text-gray-500" />
+            </div>
+          </div>
+
+          <!-- Tanggal Mulai Hitung -->
+          <div>
+            <label class="block text-xs font-bold text-blue-900 mb-1">Tanggal Mulai Hitung Jatah</label>
+            <input type="date" id="startDateInput" onchange="updateBudgetPreview()"
+              class="w-full px-3 py-2 bg-white border border-blue-200 rounded-xl text-xs font-semibold text-gray-900 focus:outline-none focus:border-blue-500" />
+            <p class="text-[11px] text-blue-700/80 mt-1">
+              Jatah harian & akumulasi surplus/minus dihitung mulai tanggal ini (bukan dari tanggal 1).
+            </p>
+          </div>
+
+          <p id="budgetPreviewText" class="text-xs text-blue-900 font-semibold bg-white/80 px-3 py-2 rounded-xl border border-blue-100">
+            Jatah harian: Rp 32.000 / hari
+          </p>
+
+          <button onclick="saveBudgetSettings()" class="ios-btn w-full py-2.5 bg-blue-600 text-white font-semibold text-xs rounded-xl shadow-sm">
+            Simpan Pengaturan
+          </button>
+        </div>
+
+        <!-- Backup & Reset -->
+        <div class="border-t border-gray-100 pt-3 space-y-2.5">
+          <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Cadangan & Reset Data</p>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportDataJSON()" class="ios-btn py-2.5 px-3 bg-gray-100 text-gray-800 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+              <i class="ph-bold ph-download-simple"></i> Backup JSON
+            </button>
+            <label class="ios-btn py-2.5 px-3 bg-gray-100 text-gray-800 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+              <i class="ph-bold ph-upload-simple"></i> Pulihkan Data
+              <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden" />
+            </label>
+          </div>
+
+          <button onclick="askResetAll()" class="ios-btn w-full py-2.5 px-4 bg-rose-50 text-rose-600 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+            <i class="ph-bold ph-trash"></i> Reset Semua Data (Mulai dari 0)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: PANDUAN PASANG DI IPHONE XR (ADD TO HOME SCREEN)             -->
+  <!-- ===================================================================== -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeModal('guideModal')" class="sheet-backdrop fixed inset-0 bg-black/40 backdrop-blur-[2px] opacity-0"></div>
+    <div class="sheet-panel fixed inset-x-0 bottom-0 max-w-md mx-auto bg-white rounded-t-3xl shadow-2xl transform translate-y-full p-5">
+      <div class="w-10 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
+      
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-gray-900">Pasang di Layar Utama iPhone</h3>
+        <button onclick="closeModal('guideModal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+          <i class="ph-bold ph-x"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-gray-600 leading-relaxed mb-4">
+        Agar <strong>SakuHarian</strong> bisa dibuka layar penuh seperti aplikasi asli iPhone XR tanpa perlu kuota internet:
+      </p>
+
+      <ol class="space-y-3 text-xs text-gray-800">
+        <li class="flex items-start gap-3 bg-gray-50 p-3 rounded-2xl">
+          <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center shrink-0">1</span>
+          <span>Buka halaman ini menggunakan browser <strong>Safari</strong> di iPhone XR kamu.</span>
+        </li>
+        <li class="flex items-start gap-3 bg-gray-50 p-3 rounded-2xl">
+          <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center shrink-0">2</span>
+          <span>Ketuk ikon <strong>Bagikan (Share)</strong> <i class="ph-bold ph-export text-blue-600 inline"></i> di bar bagian bawah Safari.</span>
+        </li>
+        <li class="flex items-start gap-3 bg-gray-50 p-3 rounded-2xl">
+          <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center shrink-0">3</span>
+          <span>Geser ke bawah dan pilih <strong>"Tambah ke Layar Utama" (Add to Home Screen)</strong>, lalu ketuk <strong>Tambah</strong>.</span>
+        </li>
+      </ol>
+
+      <button onclick="closeModal('guideModal')" class="ios-btn mt-5 w-full py-3 bg-gray-900 text-white font-semibold text-xs rounded-2xl">
+        Mengerti
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL KONFIRMASI KUSTOM (PENGGANTI confirm() / alert())               -->
+  <!-- ===================================================================== -->
+  <div id="confirmDialog" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]">
+    <div class="bg-white rounded-3xl max-w-xs w-full p-5 text-center shadow-2xl">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 text-2xl">
+        <i class="ph-fill ph-warning-circle"></i>
+      </div>
+      <h4 id="confirmTitle" class="text-base font-bold text-gray-900">Konfirmasi</h4>
+      <p id="confirmMessage" class="text-xs text-gray-600 mt-1.5 leading-relaxed">Apakah Anda yakin?</p>
+      <div class="grid grid-cols-2 gap-2.5 mt-5">
+        <button onclick="closeConfirmDialog()" class="ios-btn py-2.5 rounded-xl bg-gray-100 text-gray-700 font-semibold text-xs">Batal</button>
+        <button id="confirmActionBtn" class="ios-btn py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-xs">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification ala iOS Dynamic Island -->
+  <div id="toastNotification" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 -translate-y-4">
+    <div class="bg-gray-900/95 backdrop-blur-md text-white px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 text-xs font-semibold">
+      <i id="toastIcon" class="ph-fill ph-check-circle text-emerald-400 text-base"></i>
+      <span id="toastText">Tersimpan</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & PENYIMPANAN LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'sakuharian_finance_v2';
+
+    // Mendapatkan tanggal lokal dalam format YYYY-MM-DD
+    function getLocalTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCurrentMonthStr() {
+      return getLocalTodayStr().slice(0, 7); // YYYY-MM
+    }
+
+    function createDefaultState() {
+      const today = getLocalTodayStr();
+      return {
+        selectedMonth: today.slice(0, 7),
+        // Target budget per bulan: { "2026-12": 1000000 }
+        budgets: {},
+        // Jatah harian kustom (default 32.000 jika autoDaily false)
+        customDailyBase: 32000,
+        autoDaily: false,
+        // Tanggal mulai hitung jatah (default hari ini agar mulai bersih dari 1 jatah harian)
+        startDate: today,
+        // Array transaksi: kosong dari awal (0 transaksi)
+        transactions: []
+      };
+    }
+
+    let appState = createDefaultState();
+
+    // Muat data dari localStorage
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          const def = createDefaultState();
+          appState = {
+            ...def,
+            ...parsed,
+            selectedMonth: parsed.selectedMonth || def.selectedMonth,
+            budgets: parsed.budgets || {},
+            customDailyBase: parsed.customDailyBase !== undefined ? parsed.customDailyBase : 32000,
+            autoDaily: Boolean(parsed.autoDaily),
+            startDate: parsed.startDate || def.startDate,
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+          };
+        } else {
+          // Simpan state awal yang bersih ke localStorage
+          saveState();
+        }
+      } catch (e) {
+        console.error('Gagal memuat data:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Gagal menyimpan ke browser', 'error');
+      }
+    }
+
+    // =========================================================================
+    // HELPER FORMAT RUPIAH & TANGGAL
+    // =========================================================================
+    function formatRupiah(num, withPrefix = true) {
+      const isNeg = num < 0;
+      const absVal = Math.round(Math.abs(num));
+      const formatted = absVal.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      if (!withPrefix) return (isNeg ? '-' : '') + formatted;
+      return (isNeg ? '-Rp ' : 'Rp ') + formatted;
+    }
+
+    function parseRupiah(str) {
+      if (typeof str === 'number') return str;
+      const cleaned = String(str).replace(/[^0-9]/g, '');
+      return cleaned ? parseInt(cleaned, 10) : 0;
+    }
+
+    function formatCurrencyInput(inputEl) {
+      const raw = parseRupiah(inputEl.value);
+      inputEl.value = raw > 0 ? formatRupiah(raw, false) : '';
+    }
+
+    function getDaysInMonth(monthStr) {
+      const [year, month] = monthStr.split('-').map(Number);
+      return new Date(year, month, 0).getDate();
+    }
+
+    function formatDateIndo(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      return `${days[dateObj.getDay()]}, ${d} ${months[m - 1]} ${y}`;
+    }
+
+    // =========================================================================
+    // LOGIKA INTI: PERHITUNGAN JATAH HARIAN & ROLLOVER BUDGET
+    // =========================================================================
+    function getMonthBudget(monthStr) {
+      return appState.budgets[monthStr] !== undefined ? appState.budgets[monthStr] : 1000000;
+    }
+
+    function calculateDailyBase(monthStr) {
+      if (!appState.autoDaily && appState.customDailyBase > 0) {
+        return appState.customDailyBase;
+      }
+      const monthlyBudget = getMonthBudget(monthStr);
+      const daysInMonth = getDaysInMonth(monthStr);
+      // Pembulatan ribuan terdekat (misal 1.000.000 / 31 = 32.258 -> 32.000)
+      return Math.floor((monthlyBudget / daysInMonth) / 1000) * 1000;
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr) return '-';
+      const [, m, d] = dateStr.split('-').map(Number);
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      return `${d} ${months[m - 1]}`;
+    }
+
+    function calculateRolloverMetrics() {
+      const monthStr = appState.selectedMonth;
+      const todayStr = getLocalTodayStr();
+      const currentMonthStr = getCurrentMonthStr();
+      const daysInMonth = getDaysInMonth(monthStr);
+      const monthlyBudget = getMonthBudget(monthStr);
+      const dailyBase = calculateDailyBase(monthStr);
+
+      // Filter transaksi pada bulan terpilih
+      const monthTxs = appState.transactions.filter(t => t.date && t.date.startsWith(monthStr));
+
+      let totalIncome = 0;
+      let totalExpense = 0;
+      const expenseByDay = {}; // { 10: 15000 }
+
+      monthTxs.forEach(tx => {
+        if (tx.type === 'income') {
+          totalIncome += tx.amount;
+        } else {
+          totalExpense += tx.amount;
+          const dayNum = parseInt(tx.date.split('-')[2], 10);
+          expenseByDay[dayNum] = (expenseByDay[dayNum] || 0) + tx.amount;
+        }
+      });
+
+      // Tentukan hari acuan akhir (jika bulan berjalan = hari ini; bulan lalu = akhir bulan; bulan depan = tgl 1)
+      let referenceDay = 1;
+      const isCurrentMonth = (monthStr === currentMonthStr);
+      const isPastMonth = (monthStr < currentMonthStr);
+
+      if (isCurrentMonth) {
+        referenceDay = parseInt(todayStr.split('-')[2], 10);
+      } else if (isPastMonth) {
+        referenceDay = daysInMonth;
+      } else {
+        referenceDay = 1;
+      }
+
+      // Tentukan hari mulai hitung (startDay) di dalam bulan terpilih
+      const startDateStr = appState.startDate || todayStr;
+      let startDay = 1;
+      if (startDateStr.startsWith(monthStr)) {
+        startDay = parseInt(startDateStr.split('-')[2], 10);
+      } else if (startDateStr > `${monthStr}-${String(daysInMonth).padStart(2, '0')}`) {
+        // Jika tanggal mulai lebih besar dari bulan yang sedang dilihat
+        startDay = referenceDay;
+      }
+
+      // Pastikan startDay tidak melebihi referenceDay
+      if (startDay > referenceDay) {
+        startDay = referenceDay;
+      }
+
+      // Hitung pengeluaran dari startDay sampai kemarin (referenceDay - 1)
+      let spentBeforeToday = 0;
+      for (let d = startDay; d < referenceDay; d++) {
+        spentBeforeToday += (expenseByDay[d] || 0);
+      }
+
+      // Jumlah hari yang sudah berlalu sebelum hari ini sejak startDay
+      const elapsedDaysBeforeToday = Math.max(0, referenceDay - startDay);
+      const allowanceBeforeToday = dailyBase * elapsedDaysBeforeToday;
+      const carryOverFromYesterday = allowanceBeforeToday - spentBeforeToday;
+
+      // Pengeluaran khusus pada referenceDay (hari ini)
+      const spentToday = expenseByDay[referenceDay] || 0;
+
+      // Jatah tersedia hari ini = Jatah dasar hari ini + carryOverFromYesterday - pengeluaran hari ini
+      const todayAvailableBeforeSpend = dailyBase + carryOverFromYesterday;
+      const todayRemaining = todayAvailableBeforeSpend - spentToday;
+
+      return {
+        monthStr,
+        daysInMonth,
+        monthlyBudget,
+        dailyBase,
+        totalIncome,
+        totalExpense,
+        monthlyRemaining: monthlyBudget - totalExpense,
+        startDay,
+        startDateStr,
+        referenceDay,
+        isCurrentMonth,
+        isPastMonth,
+        carryOverFromYesterday,
+        spentToday,
+        todayAvailableBeforeSpend,
+        todayRemaining,
+        monthTxs,
+        expenseByDay
+      };
+    }
+
+    // =========================================================================
+    // RENDER UI UTAMA
+    // =========================================================================
+    function renderApp() {
+      const m = calculateRolloverMetrics();
+
+      // Update Header Tanggal & Pemilih Bulan
+      document.getElementById('headerDateLabel').textContent = formatDateIndo(getLocalTodayStr());
+      document.getElementById('monthSelector').value = m.monthStr;
+      document.getElementById('dailyBaseInfo').textContent = `Jatah: ${formatRupiah(m.dailyBase)}/hari • Mulai ${formatShortDate(m.startDateStr)}`;
+
+      // Update Kartu Utama (Hero Card)
+      const heroCard = document.getElementById('heroCard');
+      const statusBadge = document.getElementById('statusBadge');
+      const heroSubtitle = document.getElementById('heroSubtitle');
+      const todayRemainingDisplay = document.getElementById('todayRemainingDisplay');
+      const rolloverLabel = document.getElementById('rolloverLabel');
+      const rolloverAmountDisplay = document.getElementById('rolloverAmountDisplay');
+      const todaySpentLabel = document.getElementById('todaySpentLabel');
+      const todaySpentDisplay = document.getElementById('todaySpentDisplay');
+      const rolloverExplanation = document.getElementById('rolloverExplanation');
+
+      todayRemainingDisplay.textContent = formatRupiah(m.todayRemaining);
+      todaySpentDisplay.textContent = formatRupiah(m.spentToday);
+
+      const isFirstDay = (m.referenceDay === m.startDay);
+
+      if (m.isCurrentMonth) {
+        heroSubtitle.textContent = `Sisa Jatah Hari Ini (Tgl ${m.referenceDay})`;
+        rolloverLabel.textContent = isFirstDay
+          ? `Hari Ke-1 (Mulai Tgl ${m.startDay})`
+          : `Carry-over (Tgl ${m.startDay}–${m.referenceDay - 1})`;
+        todaySpentLabel.textContent = `Terpakai Hari Ini`;
+      } else if (m.isPastMonth) {
+        heroSubtitle.textContent = `Sisa Akumulasi Akhir Bulan`;
+        rolloverLabel.textContent = `Carry-over (Tgl ${m.startDay}–${m.daysInMonth - 1})`;
+        todaySpentLabel.textContent = `Terpakai Tgl ${m.daysInMonth}`;
+      } else {
+        heroSubtitle.textContent = `Estimasi Jatah Hari Ke-1`;
+        rolloverLabel.textContent = `Carry-over Awal`;
+        todaySpentLabel.textContent = `Terpakai`;
+      }
+
+      // Format carry over (+ / -)
+      if (isFirstDay) {
+        rolloverAmountDisplay.textContent = 'Rp 0 (Hari Pertama)';
+      } else if (m.carryOverFromYesterday > 0) {
+        rolloverAmountDisplay.textContent = `+${formatRupiah(m.carryOverFromYesterday)} (Surplus)`;
+      } else if (m.carryOverFromYesterday < 0) {
+        rolloverAmountDisplay.textContent = `${formatRupiah(m.carryOverFromYesterday)} (Minus)`;
+      } else {
+        rolloverAmountDisplay.textContent = 'Rp 0 (Pas)';
+      }
+
+      // Ubah warna & status kartu sesuai kondisi jatah hari ini
+      if (m.todayRemaining < 0) {
+        heroCard.className = 'rounded-3xl p-5 text-white shadow-lg transition-all duration-300 bg-gradient-to-br from-rose-500 to-red-600';
+        statusBadge.innerHTML = '<i class="ph-fill ph-warning-circle"></i> Melebihi Jatah Hari Ini';
+      } else if (m.todayRemaining < m.dailyBase * 0.35) {
+        heroCard.className = 'rounded-3xl p-5 text-white shadow-lg transition-all duration-300 bg-gradient-to-br from-amber-500 to-orange-600';
+        statusBadge.innerHTML = '<i class="ph-fill ph-hourglass-medium"></i> Jatah Hari Ini Menipis';
+      } else {
+        heroCard.className = 'rounded-3xl p-5 text-white shadow-lg transition-all duration-300 bg-gradient-to-br from-emerald-500 to-teal-600';
+        statusBadge.innerHTML = (!isFirstDay && m.carryOverFromYesterday > 0)
+          ? '<i class="ph-fill ph-trend-up"></i> Dapat Bonus Surplus Kemarin'
+          : '<i class="ph-fill ph-check-circle"></i> Jatah Harian Aman';
+      }
+
+      // Penjelasan dinamis
+      if (isFirstDay) {
+        rolloverExplanation.textContent = `Hari ke-1 pencatatan (${formatShortDate(m.startDateStr)}). Jatah awal ${formatRupiah(m.dailyBase)}. Jika hari ini hemat, sisanya otomatis menambah jatah besok.`;
+      } else {
+        const signText = m.carryOverFromYesterday >= 0
+          ? `ditambah surplus sebelumnya ${formatRupiah(m.carryOverFromYesterday)}`
+          : `dikurangi kelebihan pakai sebelumnya ${formatRupiah(Math.abs(m.carryOverFromYesterday))}`;
+        rolloverExplanation.textContent = `Jatah dasar ${formatRupiah(m.dailyBase)} ${signText} = ${formatRupiah(m.todayAvailableBeforeSpend)} untuk hari ini.`;
+      }
+
+      // Update Ringkasan Bulanan
+      document.getElementById('monthlyIncomeDisplay').textContent = formatRupiah(m.totalIncome);
+      document.getElementById('monthlyExpenseDisplay').textContent = formatRupiah(m.totalExpense);
+      
+      const remEl = document.getElementById('monthlyRemainingDisplay');
+      remEl.textContent = formatRupiah(m.monthlyRemaining);
+      remEl.className = m.monthlyRemaining < 0
+        ? 'text-xs sm:text-sm font-bold text-rose-600 truncate'
+        : 'text-xs sm:text-sm font-bold text-gray-900 truncate';
+
+      // Progress bar bulanan
+      const pct = m.monthlyBudget > 0 ? Math.min(100, Math.round((m.totalExpense / m.monthlyBudget) * 100)) : 0;
+      const actualPct = m.monthlyBudget > 0 ? Math.round((m.totalExpense / m.monthlyBudget) * 100) : 0;
+      document.getElementById('budgetPercentText').textContent = `${actualPct}% dari ${formatRupiah(m.monthlyBudget)}`;
+      const bar = document.getElementById('budgetProgressBar');
+      bar.style.width = `${pct}%`;
+      bar.className = actualPct > 100
+        ? 'h-full bg-rose-500 rounded-full transition-all duration-500'
+        : actualPct > 80
+          ? 'h-full bg-amber-500 rounded-full transition-all duration-500'
+          : 'h-full bg-blue-600 rounded-full transition-all duration-500';
+
+      // Render Daftar Riwayat Transaksi Dikelompokkan Per Hari
+      renderTransactionHistory(m);
+    }
+
+    function renderTransactionHistory(metrics) {
+      const container = document.getElementById('transactionListContainer');
+      const countBadge = document.getElementById('transactionCountBadge');
+      const txs = [...metrics.monthTxs].sort((a, b) => {
+        if (b.date !== a.date) return b.date.localeCompare(a.date);
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      countBadge.textContent = `${txs.length} catatan`;
+
+      if (txs.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-gray-100 shadow-sm">
+            <div class="w-14 h-14 rounded-2xl bg-gray-100 text-gray-400 flex items-center justify-center mx-auto mb-3 text-2xl">
+              <i class="ph-duotone ph-receipt"></i>
+            </div>
+            <p class="text-sm font-bold text-gray-800">Belum ada catatan</p>
+            <p class="text-xs text-gray-500 mt-1 max-w-[250px] mx-auto leading-relaxed">
+              Ketuk tombol <strong>Catat Pengeluaran</strong> atau <strong>Masuk</strong> di bawah untuk mulai mencatat keuanganmu sendiri.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      // Kelompokkan berdasarkan tanggal
+      const grouped = {};
+      txs.forEach(tx => {
+        if (!grouped[tx.date]) grouped[tx.date] = [];
+        grouped[tx.date].push(tx);
+      });
+
+      const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+      const todayStr = getLocalTodayStr();
+
+      let html = '';
+      sortedDates.forEach(dateStr => {
+        const dayItems = grouped[dateStr];
+        const dayExpense = dayItems.filter(i => i.type === 'expense').reduce((s, i) => s + i.amount, 0);
+        const diffFromBase = metrics.dailyBase - dayExpense;
+        const isToday = dateStr === todayStr;
+
+        // Status badge per hari dibanding jatah dasar
+        let dayStatusHtml = '';
+        if (dayExpense > 0) {
+          if (diffFromBase >= 0) {
+            dayStatusHtml = `<span class="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Hemat +${formatRupiah(diffFromBase, false)}</span>`;
+          } else {
+            dayStatusHtml = `<span class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">Lebih ${formatRupiah(Math.abs(diffFromBase), false)}</span>`;
+          }
+        }
+
+        html += `
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <!-- Header Tanggal -->
+            <div class="px-3.5 py-2.5 bg-gray-50/80 border-b border-gray-100 flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-gray-800">${isToday ? 'Hari Ini • ' : ''}${formatDateIndo(dateStr)}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${dayStatusHtml}
+              </div>
+            </div>
+
+            <!-- Item Transaksi -->
+            <div class="divide-y divide-gray-100">
+              ${dayItems.map(item => {
+                const isExp = item.type === 'expense';
+                const iconMap = {
+                  'Makan/Minum': 'ph-fork-knife text-orange-500 bg-orange-50',
+                  'Transport': 'ph-moped text-blue-500 bg-blue-50',
+                  'Belanja': 'ph-shopping-bag text-purple-500 bg-purple-50',
+                  'Tagihan': 'ph-lightning text-amber-500 bg-amber-50',
+                  'Gaji/Uang Saku': 'ph-money text-emerald-600 bg-emerald-50',
+                  'Lainnya': 'ph-tag text-gray-600 bg-gray-100'
+                };
+                const iconClass = iconMap[item.category] || 'ph-tag text-gray-600 bg-gray-100';
+
+                return `
+                  <div class="px-3.5 py-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-9 h-9 rounded-xl ${iconClass.split(' ').slice(1).join(' ')} flex items-center justify-center shrink-0">
+                        <i class="ph-fill ${iconClass.split(' ')[0]} text-lg"></i>
+                      </div>
+                      <div class="min-w-0">
+                        <p class="text-sm font-semibold text-gray-900 truncate">${escapeHtml(item.note || item.category)}</p>
+                        <p class="text-[11px] text-gray-500">${escapeHtml(item.category)}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="text-sm font-bold ${isExp ? 'text-gray-900' : 'text-emerald-600'}">
+                        ${isExp ? '-' : '+'}${formatRupiah(item.amount)}
+                      </span>
+                      <button onclick="deleteTransaction('${item.id}')" aria-label="Hapus" class="ios-btn w-7 h-7 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center">
+                        <i class="ph-bold ph-trash text-sm"></i>
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // AKSI TRANSAKSI & PENGATURAN
+    // =========================================================================
+    function openAddTransaction(type = 'expense') {
+      setTxType(type);
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txNote').value = '';
+
+      // Set default tanggal ke hari ini jika bulan terpilih adalah bulan saat ini, jika tidak tanggal 1 bulan terpilih
+      const todayStr = getLocalTodayStr();
+      if (todayStr.startsWith(appState.selectedMonth)) {
+        document.getElementById('txDate').value = todayStr;
+      } else {
+        document.getElementById('txDate').value = `${appState.selectedMonth}-01`;
+      }
+
+      openModal('transactionModal');
+      setTimeout(() => document.getElementById('txAmount').focus(), 250);
+    }
+
+    function setTxType(type) {
+      document.getElementById('txType').value = type;
+      const btnExp = document.getElementById('btnTypeExpense');
+      const btnInc = document.getElementById('btnTypeIncome');
+      const title = document.getElementById('modalTxTitle');
+      const submitBtn = document.getElementById('submitTxBtn');
+      const catSelect = document.getElementById('txCategory');
+
+      if (type === 'expense') {
+        btnExp.className = 'py-2 text-xs font-bold rounded-lg bg-white text-rose-600 shadow-sm transition-all';
+        btnInc.className = 'py-2 text-xs font-semibold rounded-lg text-gray-500 transition-all';
+        title.textContent = 'Catat Pengeluaran';
+        submitBtn.className = 'ios-btn w-full py-3.5 rounded-2xl bg-gray-900 text-white font-bold text-sm shadow-lg';
+        submitBtn.textContent = 'Simpan Pengeluaran';
+        if (catSelect.value === 'Gaji/Uang Saku') catSelect.value = 'Makan/Minum';
+      } else {
+        btnInc.className = 'py-2 text-xs font-bold rounded-lg bg-white text-emerald-600 shadow-sm transition-all';
+        btnExp.className = 'py-2 text-xs font-semibold rounded-lg text-gray-500 transition-all';
+        title.textContent = 'Catat Pemasukan';
+        submitBtn.className = 'ios-btn w-full py-3.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-600/25';
+        submitBtn.textContent = 'Simpan Pemasukan';
+        catSelect.value = 'Gaji/Uang Saku';
+      }
+    }
+
+    function addQuickAmount(val) {
+      const input = document.getElementById('txAmount');
+      const current = parseRupiah(input.value);
+      const next = current + val;
+      input.value = formatRupiah(next, false);
+    }
+
+    function saveTransaction(e) {
+      e.preventDefault();
+      const type = document.getElementById('txType').value;
+      const amount = parseRupiah(document.getElementById('txAmount').value);
+      const category = document.getElementById('txCategory').value;
+      const date = document.getElementById('txDate').value;
+      const note = document.getElementById('txNote').value.trim();
+
+      if (!amount || amount <= 0) {
+        showToast('Masukkan nominal yang valid', 'error');
+        return;
+      }
+      if (!date) {
+        showToast('Pilih tanggal transaksi', 'error');
+        return;
+      }
+
+      const newTx = {
+        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type,
+        amount,
+        category,
+        note,
+        date,
+        createdAt: Date.now()
+      };
+
+      appState.transactions.push(newTx);
+      // Otomatis pindah tampilan ke bulan transaksi yang baru dicatat
+      appState.selectedMonth = date.slice(0, 7);
+      // Jika pengguna mencatat transaksi sebelum startDate saat ini, sesuaikan startDate otomatis agar akurat
+      if (date < appState.startDate) {
+        appState.startDate = date;
+      }
+      saveState();
+      closeModal('transactionModal');
+      renderApp();
+      showToast(type === 'expense' ? 'Pengeluaran dicatat' : 'Pemasukan dicatat');
+    }
+
+    function deleteTransaction(id) {
+      appState.transactions = appState.transactions.filter(t => t.id !== id);
+      saveState();
+      renderApp();
+      showToast('Catatan dihapus');
+    }
+
+    function handleMonthChange(newMonth) {
+      if (!newMonth) return;
+      appState.selectedMonth = newMonth;
+      saveState();
+      renderApp();
+    }
+
+    // Pengaturan Budget & Tanggal Mulai
+    function syncSettingsModalValues() {
+      const currentBudget = getMonthBudget(appState.selectedMonth);
+      document.getElementById('budgetInput').value = formatRupiah(currentBudget, false);
+      document.getElementById('autoDailyToggle').checked = appState.autoDaily;
+      const dailyInput = document.getElementById('dailyBaseInput');
+      dailyInput.disabled = appState.autoDaily;
+      dailyInput.value = formatRupiah(calculateDailyBase(appState.selectedMonth), false);
+      document.getElementById('startDateInput').value = appState.startDate || getLocalTodayStr();
+      updateBudgetPreview();
+    }
+
+    function toggleAutoDaily() {
+      const isAuto = document.getElementById('autoDailyToggle').checked;
+      const dailyInput = document.getElementById('dailyBaseInput');
+      dailyInput.disabled = isAuto;
+      if (isAuto) {
+        const val = parseRupiah(document.getElementById('budgetInput').value);
+        const days = getDaysInMonth(appState.selectedMonth);
+        const autoVal = Math.floor((val / days) / 1000) * 1000;
+        dailyInput.value = formatRupiah(autoVal, false);
+      }
+      updateBudgetPreview();
+    }
+
+    function handleBudgetInputSync() {
+      if (document.getElementById('autoDailyToggle').checked) {
+        toggleAutoDaily();
+      } else {
+        updateBudgetPreview();
+      }
+    }
+
+    function updateBudgetPreview() {
+      const daily = parseRupiah(document.getElementById('dailyBaseInput').value);
+      const startVal = document.getElementById('startDateInput').value || getLocalTodayStr();
+      document.getElementById('budgetPreviewText').textContent = `Jatah: ${formatRupiah(daily)} / hari • Mulai ${formatShortDate(startVal)}`;
+    }
+
+    function saveBudgetSettings() {
+      const val = parseRupiah(document.getElementById('budgetInput').value);
+      const isAuto = document.getElementById('autoDailyToggle').checked;
+      const dailyVal = parseRupiah(document.getElementById('dailyBaseInput').value);
+      const startVal = document.getElementById('startDateInput').value;
+
+      if (val <= 0) {
+        showToast('Target budget harus lebih dari 0', 'error');
+        return;
+      }
+      if (!isAuto && dailyVal <= 0) {
+        showToast('Jatah harian harus lebih dari 0', 'error');
+        return;
+      }
+      if (!startVal) {
+        showToast('Pilih tanggal mulai hitung', 'error');
+        return;
+      }
+
+      appState.budgets[appState.selectedMonth] = val;
+      appState.autoDaily = isAuto;
+      if (!isAuto) {
+        appState.customDailyBase = dailyVal;
+      }
+      appState.startDate = startVal;
+      appState.selectedMonth = startVal.slice(0, 7);
+
+      saveState();
+      closeModal('settingsModal');
+      renderApp();
+      showToast('Pengaturan disimpan');
+    }
+
+    // =========================================================================
+    // BACKUP JSON & RESET TOTAL DARI 0
+    // =========================================================================
+    function exportDataJSON() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SakuHarian_Backup_${getLocalTodayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File backup diunduh');
+    }
+
+    function importDataJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && Array.isArray(imported.transactions)) {
+            appState = { ...appState, ...imported };
+            saveState();
+            closeModal('settingsModal');
+            renderApp();
+            showToast('Data berhasil dipulihkan');
+          } else {
+            showToast('Format file backup tidak valid', 'error');
+          }
+        } catch (err) {
+          showToast('Gagal membaca file JSON', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function askResetAll() {
+      const dialog = document.getElementById('confirmDialog');
+      document.getElementById('confirmTitle').textContent = 'Reset Semua Data dari 0?';
+      document.getElementById('confirmMessage').textContent = 'Semua catatan transaksi akan dihapus bersih dan tanggal mulai hitung dikembalikan ke hari ini.';
+      document.getElementById('confirmActionBtn').onclick = () => {
+        appState = createDefaultState();
+        saveState();
+        closeConfirmDialog();
+        closeModal('settingsModal');
+        renderApp();
+        showToast('Aplikasi di-reset mulai dari 0');
+      };
+      dialog.classList.remove('hidden');
+      dialog.classList.add('flex');
+    }
+
+    function closeConfirmDialog() {
+      const dialog = document.getElementById('confirmDialog');
+      dialog.classList.add('hidden');
+      dialog.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // KONTROL MODAL & TOAST ALA iOS
+    // =========================================================================
+    function openModal(modalId) {
+      if (modalId === 'settingsModal') syncSettingsModalValues();
+      const modal = document.getElementById(modalId);
+      const backdrop = modal.querySelector('.sheet-backdrop');
+      const panel = modal.querySelector('.sheet-panel');
+
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-y-full');
+      });
+    }
+
+    function closeModal(modalId) {
+      const modal = document.getElementById(modalId);
+      const backdrop = modal.querySelector('.sheet-backdrop');
+      const panel = modal.querySelector('.sheet-panel');
+
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-y-full');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+      }, 280);
+    }
+
+    let toastTimer = null;
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toastNotification');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastText');
+
+      text.textContent = message;
+      icon.className = type === 'error'
+        ? 'ph-fill ph-warning-circle text-rose-400 text-base'
+        : 'ph-fill ph-check-circle text-emerald-400 text-base';
+
+      toast.classList.remove('opacity-0', '-translate-y-4');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-4');
+      }, 2400);
+    }
+
+    // Inisialisasi saat halaman siap
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
