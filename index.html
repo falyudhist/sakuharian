@@ -112,7 +112,7 @@
     </header>
 
     <!-- Konten Utama -->
-    <main class="flex-1 px-4 pt-4 space-y-4">
+    <main class="flex-1 px-4 pt-4 space-y-3.5">
 
       <!-- KARTU UTAMA: JATAH HARI INI (ROLLOVER SMART CARD + BONUS PEMASUKAN) -->
       <section id="heroCard" class="rounded-3xl p-5 text-white shadow-lg transition-all duration-300 bg-gradient-to-br from-emerald-500 to-teal-600">
@@ -149,7 +149,38 @@
         </p>
       </section>
 
-      <!-- GRID RINGKASAN BULANAN (3 KARTU: PEMASUKAN, PENGELUARAN, SALDO RIIL) -->
+      <!-- KARTU PEMISAH DOMPET: BANK DIGITAL VS DOMPET FISIK -->
+      <section class="grid grid-cols-2 gap-2.5">
+        <!-- Saldo Bank Digital -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-blue-100/80">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-1.5 text-blue-600">
+              <div class="w-6 h-6 rounded-lg bg-blue-50 flex items-center justify-center">
+                <i class="ph-fill ph-device-mobile text-sm"></i>
+              </div>
+              <span class="text-xs font-bold">Bank Digital</span>
+            </div>
+          </div>
+          <p id="bankBalanceDisplay" class="text-base font-extrabold text-gray-900 truncate">Rp 0</p>
+          <p class="text-[10px] text-gray-400 mt-0.5">Rekening & E-Wallet</p>
+        </div>
+
+        <!-- Saldo Dompet Fisik -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-amber-100/80">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-1.5 text-amber-600">
+              <div class="w-6 h-6 rounded-lg bg-amber-50 flex items-center justify-center">
+                <i class="ph-fill ph-money text-sm"></i>
+              </div>
+              <span class="text-xs font-bold">Dompet Fisik</span>
+            </div>
+          </div>
+          <p id="cashBalanceDisplay" class="text-base font-extrabold text-gray-900 truncate">Rp 0</p>
+          <p class="text-[10px] text-gray-400 mt-0.5">Uang Tunai / Cash</p>
+        </div>
+      </section>
+
+      <!-- GRID RINGKASAN BULANAN (3 KARTU: PEMASUKAN, PENGELUARAN, TOTAL SALDO RIIL) -->
       <section class="grid grid-cols-3 gap-2.5">
         <!-- Pemasukan -->
         <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
@@ -169,11 +200,11 @@
           <p id="monthlyExpenseDisplay" class="text-xs sm:text-sm font-bold text-gray-900 truncate">Rp 0</p>
         </div>
 
-        <!-- Saldo Riil (Saldo Awal + Pemasukan - Pengeluaran) -->
+        <!-- Total Saldo Riil (Bank Digital + Dompet Fisik) -->
         <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
-          <div class="flex items-center gap-1 text-blue-600 mb-1">
-            <i class="ph-bold ph-bank text-sm"></i>
-            <span class="text-[11px] font-semibold">Saldo Riil</span>
+          <div class="flex items-center gap-1 text-indigo-600 mb-1">
+            <i class="ph-bold ph-scales text-sm"></i>
+            <span class="text-[11px] font-semibold">Total Riil</span>
           </div>
           <p id="realBalanceDisplay" class="text-xs sm:text-sm font-bold text-gray-900 truncate">Rp 0</p>
         </div>
@@ -189,7 +220,7 @@
           <div id="budgetProgressBar" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width: 0%"></div>
         </div>
         <div class="flex justify-between items-center text-[11px] text-gray-500 mt-1.5">
-          <span id="initialBalanceSubtitle">Saldo Awal/Tabungan: Rp 0</span>
+          <span id="initialBalanceSubtitle">Saldo Awal: Rp 0</span>
           <span id="remainingAllowanceSubtitle">Sisa Jatah Bulanan: Rp 1.000.000</span>
         </div>
       </section>
@@ -210,19 +241,23 @@
     </main>
 
     <!-- Floating Bottom Action Bar ala iOS -->
-    <div class="fixed bottom-0 inset-x-0 z-30 bg-gradient-to-t from-[#F2F2F7] via-[#F2F2F7]/95 to-transparent pt-3 pb-4 px-4" style="padding-bottom: calc(16px + env(safe-area-inset-bottom));">
-      <div class="max-w-md mx-auto flex gap-2">
-        <button onclick="openAddTransaction('expense')" class="ios-btn flex-1 bg-gray-900 text-white font-semibold py-3.5 px-3 rounded-2xl shadow-lg shadow-gray-900/15 flex items-center justify-center gap-1.5 text-xs sm:text-sm">
-          <i class="ph-bold ph-minus-circle text-lg text-rose-400"></i>
+    <div class="fixed bottom-0 inset-x-0 z-30 bg-gradient-to-t from-[#F2F2F7] via-[#F2F2F7]/95 to-transparent pt-3 pb-4 px-3" style="padding-bottom: calc(16px + env(safe-area-inset-bottom));">
+      <div class="max-w-md mx-auto flex gap-1.5">
+        <button onclick="openAddTransaction('expense')" class="ios-btn flex-1 bg-gray-900 text-white font-semibold py-3.5 px-2.5 rounded-2xl shadow-lg shadow-gray-900/15 flex items-center justify-center gap-1 text-xs">
+          <i class="ph-bold ph-minus-circle text-base text-rose-400"></i>
           <span>Keluar</span>
         </button>
-        <button onclick="openAddTransaction('income')" class="ios-btn bg-white text-emerald-700 border border-emerald-200 font-semibold py-3.5 px-3.5 rounded-2xl shadow-md flex items-center justify-center gap-1 text-xs sm:text-sm">
-          <i class="ph-bold ph-plus-circle text-lg text-emerald-600"></i>
+        <button onclick="openAddTransaction('income')" class="ios-btn bg-white text-emerald-700 border border-emerald-200 font-semibold py-3.5 px-3 rounded-2xl shadow-md flex items-center justify-center gap-1 text-xs">
+          <i class="ph-bold ph-plus-circle text-base text-emerald-600"></i>
           <span>Masuk</span>
         </button>
-        <button onclick="openAddTransaction('initial')" class="ios-btn bg-white text-blue-700 border border-blue-200 font-semibold py-3.5 px-3.5 rounded-2xl shadow-md flex items-center justify-center gap-1 text-xs sm:text-sm">
-          <i class="ph-bold ph-vault text-lg text-blue-600"></i>
+        <button onclick="openAddTransaction('initial')" class="ios-btn bg-white text-blue-700 border border-blue-200 font-semibold py-3.5 px-3 rounded-2xl shadow-md flex items-center justify-center gap-1 text-xs">
+          <i class="ph-bold ph-vault text-base text-blue-600"></i>
           <span>Saldo Awal</span>
+        </button>
+        <button onclick="openAddTransaction('transfer')" aria-label="Pindah Saldo" class="ios-btn bg-white text-purple-700 border border-purple-200 font-semibold py-3.5 px-3 rounded-2xl shadow-md flex items-center justify-center gap-1 text-xs">
+          <i class="ph-bold ph-arrows-left-right text-base text-purple-600"></i>
+          <span>Pindah</span>
         </button>
       </div>
     </div>
@@ -234,9 +269,9 @@
   <!-- ===================================================================== -->
   <div id="transactionModal" class="fixed inset-0 z-50 hidden">
     <div onclick="closeModal('transactionModal')" class="sheet-backdrop fixed inset-0 bg-black/40 backdrop-blur-[2px] opacity-0"></div>
-    <div class="sheet-panel fixed inset-x-0 bottom-0 max-w-md mx-auto bg-white rounded-t-3xl shadow-2xl transform translate-y-full p-5">
+    <div class="sheet-panel fixed inset-x-0 bottom-0 max-w-md mx-auto bg-white rounded-t-3xl shadow-2xl transform translate-y-full p-5 max-h-[92vh] overflow-y-auto">
       <!-- Handle bar iOS -->
-      <div class="w-10 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
+      <div class="w-10 h-1.5 bg-gray-300 rounded-full mx-auto mb-3.5"></div>
       
       <div class="flex items-center justify-between mb-3">
         <h3 id="modalTxTitle" class="text-lg font-bold text-gray-900">Catat Pengeluaran</h3>
@@ -246,19 +281,56 @@
       </div>
 
       <form id="transactionForm" onsubmit="saveTransaction(event)" class="space-y-3.5">
-        <!-- Segmented Control 3 Jenis Transaksi -->
-        <div class="grid grid-cols-3 p-1 bg-gray-100 rounded-xl gap-1">
-          <button type="button" id="btnTypeExpense" onclick="setTxType('expense')" class="py-2 text-xs font-bold rounded-lg bg-white text-rose-600 shadow-sm transition-all">
-            Pengeluaran
+        <!-- Segmented Control 4 Jenis Transaksi -->
+        <div class="grid grid-cols-4 p-1 bg-gray-100 rounded-xl gap-1">
+          <button type="button" id="btnTypeExpense" onclick="setTxType('expense')" class="py-2 text-[11px] font-bold rounded-lg bg-white text-rose-600 shadow-sm transition-all">
+            Keluar
           </button>
-          <button type="button" id="btnTypeIncome" onclick="setTxType('income')" class="py-2 text-xs font-semibold rounded-lg text-gray-500 transition-all">
-            Pemasukan
+          <button type="button" id="btnTypeIncome" onclick="setTxType('income')" class="py-2 text-[11px] font-semibold rounded-lg text-gray-500 transition-all">
+            Masuk
           </button>
-          <button type="button" id="btnTypeInitial" onclick="setTxType('initial')" class="py-2 text-xs font-semibold rounded-lg text-gray-500 transition-all">
+          <button type="button" id="btnTypeInitial" onclick="setTxType('initial')" class="py-2 text-[11px] font-semibold rounded-lg text-gray-500 transition-all">
             Saldo Awal
+          </button>
+          <button type="button" id="btnTypeTransfer" onclick="setTxType('transfer')" class="py-2 text-[11px] font-semibold rounded-lg text-gray-500 transition-all">
+            Pindah
           </button>
         </div>
         <input type="hidden" id="txType" value="expense" />
+
+        <!-- Pemilih Dompet (Bank Digital vs Dompet Fisik) -->
+        <div id="walletSelectorSection">
+          <label class="block text-xs font-semibold text-gray-500 mb-1" id="walletSelectorLabel">Sumber / Tujuan Uang</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btnWalletBank" onclick="setTxWallet('bank')" class="py-2.5 px-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 text-blue-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+              <i class="ph-fill ph-device-mobile text-base"></i>
+              <span>Bank Digital</span>
+            </button>
+            <button type="button" id="btnWalletCash" onclick="setTxWallet('cash')" class="py-2.5 px-3 rounded-xl border border-gray-200 bg-gray-50 text-gray-600 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+              <i class="ph-fill ph-money text-base"></i>
+              <span>Dompet Fisik</span>
+            </button>
+          </div>
+          <input type="hidden" id="txWallet" value="bank" />
+        </div>
+
+        <!-- Pemilih Arah Transfer (Khusus tab Pindah Saldo) -->
+        <div id="transferDirectionSection" class="hidden">
+          <label class="block text-xs font-semibold text-gray-500 mb-1">Arah Pemindahan Uang</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btnTransferBankToCash" onclick="setTransferDirection('bank_to_cash')" class="py-2.5 px-2.5 rounded-xl border-2 border-purple-600 bg-purple-50/70 text-purple-700 text-[11px] font-bold flex items-center justify-center gap-1 transition-all">
+              <span>Bank</span>
+              <i class="ph-bold ph-arrow-right"></i>
+              <span>Dompet Fisik</span>
+            </button>
+            <button type="button" id="btnTransferCashToBank" onclick="setTransferDirection('cash_to_bank')" class="py-2.5 px-2.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-600 text-[11px] font-semibold flex items-center justify-center gap-1 transition-all">
+              <span>Dompet Fisik</span>
+              <i class="ph-bold ph-arrow-right"></i>
+              <span>Bank</span>
+            </button>
+          </div>
+          <input type="hidden" id="txTransferDir" value="bank_to_cash" />
+        </div>
 
         <!-- Info singkat sesuai jenis transaksi -->
         <p id="txTypeHelperText" class="text-[11px] text-gray-600 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">
@@ -271,7 +343,7 @@
           <div class="relative">
             <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg font-bold text-gray-400">Rp</span>
             <input type="text" inputmode="numeric" id="txAmount" required placeholder="0" oninput="formatCurrencyInput(this)"
-              class="w-full pl-12 pr-4 py-3.5 bg-gray-50 border border-gray-200 rounded-2xl text-2xl font-extrabold text-gray-900 focus:outline-none focus:border-blue-500 focus:bg-white transition-colors" />
+              class="w-full pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-2xl font-extrabold text-gray-900 focus:outline-none focus:border-blue-500 focus:bg-white transition-colors" />
           </div>
           <!-- Tombol Cepat Nominal -->
           <div class="flex gap-1.5 mt-2 overflow-x-auto pb-1">
@@ -294,6 +366,7 @@
               <option value="Tagihan">⚡ Tagihan</option>
               <option value="Gaji/Uang Saku">💰 Gaji/Uang Saku</option>
               <option value="Saldo Bank/Fisik">🏦 Saldo Bank/Fisik</option>
+              <option value="Tarik Tunai / Setor">🔄 Tarik Tunai / Setor</option>
               <option value="Lainnya">📌 Lainnya</option>
             </select>
           </div>
@@ -306,7 +379,7 @@
         <!-- Keterangan -->
         <div>
           <label class="block text-xs font-semibold text-gray-500 mb-1">Keterangan (Opsional)</label>
-          <input type="text" id="txNote" placeholder="Contoh: Saldo awal bank & tunai, makan..."
+          <input type="text" id="txNote" placeholder="Contoh: Saldo awal bank digital, tarik tunai ATM..."
             class="w-full px-3.5 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-blue-500" />
         </div>
 
@@ -343,7 +416,7 @@
                 class="w-full pl-10 pr-4 py-2.5 bg-white border border-blue-200 rounded-xl text-lg font-extrabold text-gray-900 focus:outline-none focus:border-blue-500" />
             </div>
             <p class="text-[11px] text-blue-700/80 mt-1">
-              <strong>Pemasukan</strong> menambah surplus harian. <strong>Saldo Awal</strong> dihitung ke Saldo Riil tanpa mengubah jatah harian.
+              <strong>Pemasukan</strong> menambah surplus harian. <strong>Saldo Awal</strong> dihitung ke Bank Digital / Dompet Fisik tanpa mengubah jatah harian.
             </p>
           </div>
 
@@ -569,7 +642,7 @@
     }
 
     // =========================================================================
-    // LOGIKA INTI: JATAH HARIAN + ROLLOVER + PEMASUKAN + SALDO AWAL TERPISAH
+    // LOGIKA INTI: JATAH HARIAN + ROLLOVER + PEMISAHAN BANK DIGITAL & DOMPET FISIK
     // =========================================================================
     function getMonthBudget(monthStr) {
       return appState.budgets[monthStr] !== undefined ? appState.budgets[monthStr] : 1000000;
@@ -602,11 +675,38 @@
       // Filter transaksi pada bulan terpilih
       const monthTxs = appState.transactions.filter(t => t.date && t.date.startsWith(monthStr));
 
-      let totalInitial = 0; // Saldo Awal / Tabungan (tidak masuk jatah harian)
-      let totalIncome = 0;  // Pemasukan tambahan (masuk surplus jatah harian)
+      let totalInitial = 0; // Saldo Awal / Tabungan
+      let totalIncome = 0;  // Pemasukan tambahan
       let totalExpense = 0; // Pengeluaran
       const expenseByDay = {};
       const incomeByDay = {};
+
+      // Hitung saldo terpisah Bank Digital vs Dompet Fisik dari seluruh riwayat sampai akhir bulan terpilih
+      let bankBalance = 0;
+      let cashBalance = 0;
+      const maxMonthDate = `${monthStr}-31`;
+
+      appState.transactions.forEach(tx => {
+        if (!tx.date || tx.date > maxMonthDate) return;
+        const wallet = tx.wallet === 'cash' ? 'cash' : 'bank'; // default data lama masuk bank
+
+        if (tx.type === 'initial' || tx.type === 'income') {
+          if (wallet === 'cash') cashBalance += tx.amount;
+          else bankBalance += tx.amount;
+        } else if (tx.type === 'expense') {
+          if (wallet === 'cash') cashBalance -= tx.amount;
+          else bankBalance -= tx.amount;
+        } else if (tx.type === 'transfer') {
+          if (tx.transferDir === 'cash_to_bank') {
+            cashBalance -= tx.amount;
+            bankBalance += tx.amount;
+          } else {
+            // default: bank_to_cash (tarik tunai)
+            bankBalance -= tx.amount;
+            cashBalance += tx.amount;
+          }
+        }
+      });
 
       monthTxs.forEach(tx => {
         const dayNum = parseInt(tx.date.split('-')[2], 10);
@@ -615,10 +715,11 @@
         } else if (tx.type === 'income') {
           totalIncome += tx.amount;
           incomeByDay[dayNum] = (incomeByDay[dayNum] || 0) + tx.amount;
-        } else {
+        } else if (tx.type === 'expense') {
           totalExpense += tx.amount;
           expenseByDay[dayNum] = (expenseByDay[dayNum] || 0) + tx.amount;
         }
+        // tx.type === 'transfer' tidak dihitung sebagai pengeluaran/pemasukan bulanan
       });
 
       // Tentukan hari acuan akhir
@@ -662,7 +763,7 @@
       const incomeToday = incomeByDay[referenceDay] || 0;
       const spentToday = expenseByDay[referenceDay] || 0;
 
-      // Total surplus tambahan (sisa hemat + pemasukan reguler, TANPA Saldo Awal)
+      // Total surplus tambahan (sisa hemat + pemasukan reguler, TANPA Saldo Awal & Transfer)
       const totalExtraSurplus = carryOverFromYesterday + incomeToday;
 
       // Jatah tersedia hari ini
@@ -672,8 +773,8 @@
       // Total plafon jatah bulanan (Target dasar + pemasukan reguler)
       const totalMonthlyAllowancePool = monthlyBudget + totalIncome;
 
-      // Total Saldo Riil di Bank + Fisik (Saldo Awal + Pemasukan - Pengeluaran)
-      const realBalance = totalInitial + totalIncome - totalExpense;
+      // Total Saldo Riil (Bank Digital + Dompet Fisik)
+      const realBalance = bankBalance + cashBalance;
 
       return {
         monthStr,
@@ -684,6 +785,8 @@
         totalInitial,
         totalIncome,
         totalExpense,
+        bankBalance,
+        cashBalance,
         realBalance,
         monthlyRemaining: totalMonthlyAllowancePool - totalExpense,
         startDay,
@@ -784,7 +887,20 @@
         rolloverExplanation.textContent = `${parts.join(' • ')} = Total jatah ${formatRupiah(m.todayAvailableBeforeSpend)}.`;
       }
 
-      // Update Ringkasan Bulanan (Pemasukan, Pengeluaran, & Saldo Riil)
+      // Update Kartu Pemisah Bank Digital & Dompet Fisik
+      const bankEl = document.getElementById('bankBalanceDisplay');
+      bankEl.textContent = formatRupiah(m.bankBalance);
+      bankEl.className = m.bankBalance < 0
+        ? 'text-base font-extrabold text-rose-600 truncate'
+        : 'text-base font-extrabold text-gray-900 truncate';
+
+      const cashEl = document.getElementById('cashBalanceDisplay');
+      cashEl.textContent = formatRupiah(m.cashBalance);
+      cashEl.className = m.cashBalance < 0
+        ? 'text-base font-extrabold text-rose-600 truncate'
+        : 'text-base font-extrabold text-gray-900 truncate';
+
+      // Update Ringkasan Bulanan (Pemasukan, Pengeluaran, & Total Saldo Riil)
       document.getElementById('monthlyIncomeDisplay').textContent = formatRupiah(m.totalIncome);
       document.getElementById('monthlyExpenseDisplay').textContent = formatRupiah(m.totalExpense);
       
@@ -792,9 +908,9 @@
       realBalEl.textContent = formatRupiah(m.realBalance);
       realBalEl.className = m.realBalance < 0
         ? 'text-xs sm:text-sm font-bold text-rose-600 truncate'
-        : 'text-xs sm:text-sm font-bold text-blue-700 truncate';
+        : 'text-xs sm:text-sm font-bold text-indigo-700 truncate';
 
-      // Progress bar bulanan (pemakaian jatah bulanan)
+      // Progress bar bulanan
       const pct = m.totalMonthlyAllowancePool > 0 ? Math.min(100, Math.round((m.totalExpense / m.totalMonthlyAllowancePool) * 100)) : 0;
       const actualPct = m.totalMonthlyAllowancePool > 0 ? Math.round((m.totalExpense / m.totalMonthlyAllowancePool) * 100) : 0;
       document.getElementById('budgetPercentText').textContent = `${actualPct}% dari ${formatRupiah(m.totalMonthlyAllowancePool)}`;
@@ -830,7 +946,7 @@
             </div>
             <p class="text-sm font-bold text-gray-800">Belum ada catatan</p>
             <p class="text-xs text-gray-500 mt-1 max-w-[260px] mx-auto leading-relaxed">
-              Gunakan <strong>Saldo Awal</strong> untuk mencatat uang bank/fisik awal, lalu <strong>Keluar</strong> & <strong>Masuk</strong> untuk transaksi harian.
+              Gunakan <strong>Saldo Awal</strong> untuk mencatat isi Bank Digital & Dompet Fisikmu secara terpisah.
             </p>
           </div>
         `;
@@ -878,6 +994,9 @@
               ${dayItems.map(item => {
                 const isExp = item.type === 'expense';
                 const isInit = item.type === 'initial';
+                const isTrans = item.type === 'transfer';
+                const wallet = item.wallet === 'cash' ? 'cash' : 'bank';
+
                 const iconMap = {
                   'Makan/Minum': 'ph-fork-knife text-orange-500 bg-orange-50',
                   'Transport': 'ph-moped text-blue-500 bg-blue-50',
@@ -885,14 +1004,33 @@
                   'Tagihan': 'ph-lightning text-amber-500 bg-amber-50',
                   'Gaji/Uang Saku': 'ph-money text-emerald-600 bg-emerald-50',
                   'Saldo Bank/Fisik': 'ph-vault text-blue-600 bg-blue-50',
+                  'Tarik Tunai / Setor': 'ph-arrows-left-right text-purple-600 bg-purple-50',
                   'Lainnya': 'ph-tag text-gray-600 bg-gray-100'
                 };
                 const iconClass = iconMap[item.category] || 'ph-tag text-gray-600 bg-gray-100';
 
-                const amountColor = isExp ? 'text-gray-900' : isInit ? 'text-blue-600' : 'text-emerald-600';
-                const amountPrefix = isExp ? '-' : '+';
-                const badgeTag = isInit
-                  ? '<span class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-50 text-blue-600">Saldo Awal</span>'
+                const amountColor = isExp
+                  ? 'text-gray-900'
+                  : isInit
+                    ? 'text-blue-600'
+                    : isTrans
+                      ? 'text-purple-600'
+                      : 'text-emerald-600';
+                const amountPrefix = isExp ? '-' : isTrans ? '' : '+';
+
+                // Label dompet kecil
+                let walletBadge = '';
+                if (isTrans) {
+                  const dirLabel = item.transferDir === 'cash_to_bank' ? 'Fisik → Bank' : 'Bank → Fisik';
+                  walletBadge = `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-purple-50 text-purple-700">${dirLabel}</span>`;
+                } else {
+                  walletBadge = wallet === 'cash'
+                    ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">Dompet Fisik</span>`
+                    : `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700">Bank Digital</span>`;
+                }
+
+                const typeBadge = isInit
+                  ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">Saldo Awal</span>'
                   : '';
 
                 return `
@@ -902,8 +1040,12 @@
                         <i class="ph-fill ${iconClass.split(' ')[0]} text-lg"></i>
                       </div>
                       <div class="min-w-0">
-                        <p class="text-sm font-semibold text-gray-900 truncate">${escapeHtml(item.note || item.category)}${badgeTag}</p>
-                        <p class="text-[11px] text-gray-500">${escapeHtml(item.category)}</p>
+                        <p class="text-sm font-semibold text-gray-900 truncate">${escapeHtml(item.note || item.category)}</p>
+                        <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                          ${walletBadge}
+                          ${typeBadge}
+                          <span class="text-[11px] text-gray-400">${escapeHtml(item.category)}</span>
+                        </div>
                       </div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
@@ -938,6 +1080,8 @@
     // =========================================================================
     function openAddTransaction(type = 'expense') {
       setTxType(type);
+      setTxWallet('bank');
+      setTransferDirection('bank_to_cash');
       document.getElementById('txAmount').value = '';
       document.getElementById('txNote').value = '';
 
@@ -952,45 +1096,94 @@
       setTimeout(() => document.getElementById('txAmount').focus(), 250);
     }
 
+    function setTxWallet(wallet) {
+      document.getElementById('txWallet').value = wallet;
+      const btnBank = document.getElementById('btnWalletBank');
+      const btnCash = document.getElementById('btnWalletCash');
+
+      if (wallet === 'bank') {
+        btnBank.className = 'py-2.5 px-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 text-blue-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-all';
+        btnCash.className = 'py-2.5 px-3 rounded-xl border border-gray-200 bg-gray-50 text-gray-600 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all';
+      } else {
+        btnCash.className = 'py-2.5 px-3 rounded-xl border-2 border-amber-500 bg-amber-50/70 text-amber-800 text-xs font-bold flex items-center justify-center gap-1.5 transition-all';
+        btnBank.className = 'py-2.5 px-3 rounded-xl border border-gray-200 bg-gray-50 text-gray-600 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all';
+      }
+    }
+
+    function setTransferDirection(dir) {
+      document.getElementById('txTransferDir').value = dir;
+      const btnB2C = document.getElementById('btnTransferBankToCash');
+      const btnC2B = document.getElementById('btnTransferCashToBank');
+
+      if (dir === 'bank_to_cash') {
+        btnB2C.className = 'py-2.5 px-2.5 rounded-xl border-2 border-purple-600 bg-purple-50/70 text-purple-700 text-[11px] font-bold flex items-center justify-center gap-1 transition-all';
+        btnC2B.className = 'py-2.5 px-2.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-600 text-[11px] font-semibold flex items-center justify-center gap-1 transition-all';
+      } else {
+        btnC2B.className = 'py-2.5 px-2.5 rounded-xl border-2 border-purple-600 bg-purple-50/70 text-purple-700 text-[11px] font-bold flex items-center justify-center gap-1 transition-all';
+        btnB2C.className = 'py-2.5 px-2.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-600 text-[11px] font-semibold flex items-center justify-center gap-1 transition-all';
+      }
+    }
+
     function setTxType(type) {
       document.getElementById('txType').value = type;
       const btnExp = document.getElementById('btnTypeExpense');
       const btnInc = document.getElementById('btnTypeIncome');
       const btnInit = document.getElementById('btnTypeInitial');
+      const btnTrans = document.getElementById('btnTypeTransfer');
       const title = document.getElementById('modalTxTitle');
       const helper = document.getElementById('txTypeHelperText');
       const submitBtn = document.getElementById('submitTxBtn');
       const catSelect = document.getElementById('txCategory');
 
-      // Reset semua tombol tab
-      btnExp.className = 'py-2 text-xs font-semibold rounded-lg text-gray-500 transition-all';
-      btnInc.className = 'py-2 text-xs font-semibold rounded-lg text-gray-500 transition-all';
-      btnInit.className = 'py-2 text-xs font-semibold rounded-lg text-gray-500 transition-all';
+      const walletSection = document.getElementById('walletSelectorSection');
+      const walletLabel = document.getElementById('walletSelectorLabel');
+      const transferSection = document.getElementById('transferDirectionSection');
+
+      btnExp.className = 'py-2 text-[11px] font-semibold rounded-lg text-gray-500 transition-all';
+      btnInc.className = 'py-2 text-[11px] font-semibold rounded-lg text-gray-500 transition-all';
+      btnInit.className = 'py-2 text-[11px] font-semibold rounded-lg text-gray-500 transition-all';
+      btnTrans.className = 'py-2 text-[11px] font-semibold rounded-lg text-gray-500 transition-all';
+
+      walletSection.classList.remove('hidden');
+      transferSection.classList.add('hidden');
 
       if (type === 'expense') {
-        btnExp.className = 'py-2 text-xs font-bold rounded-lg bg-white text-rose-600 shadow-sm transition-all';
+        btnExp.className = 'py-2 text-[11px] font-bold rounded-lg bg-white text-rose-600 shadow-sm transition-all';
         title.textContent = 'Catat Pengeluaran';
-        helper.textContent = 'Mengurangi jatah belanja harian dan total saldo riil kamu.';
+        walletLabel.textContent = 'Bayar Pakai Apa?';
+        helper.textContent = 'Mengurangi jatah harian & memotong saldo dompet yang dipilih.';
         helper.className = 'text-[11px] text-rose-700 bg-rose-50/70 px-3 py-2 rounded-xl border border-rose-100';
         submitBtn.className = 'ios-btn w-full py-3.5 rounded-2xl bg-gray-900 text-white font-bold text-sm shadow-lg';
         submitBtn.textContent = 'Simpan Pengeluaran';
-        if (catSelect.value === 'Gaji/Uang Saku' || catSelect.value === 'Saldo Bank/Fisik') catSelect.value = 'Makan/Minum';
+        if (['Gaji/Uang Saku', 'Saldo Bank/Fisik', 'Tarik Tunai / Setor'].includes(catSelect.value)) catSelect.value = 'Makan/Minum';
       } else if (type === 'income') {
-        btnInc.className = 'py-2 text-xs font-bold rounded-lg bg-white text-emerald-600 shadow-sm transition-all';
+        btnInc.className = 'py-2 text-[11px] font-bold rounded-lg bg-white text-emerald-600 shadow-sm transition-all';
         title.textContent = 'Catat Pemasukan';
-        helper.textContent = 'Menambah surplus jatah harian dan menambah total saldo riil.';
+        walletLabel.textContent = 'Masuk ke Mana?';
+        helper.textContent = 'Menambah surplus jatah harian & menambah saldo dompet yang dipilih.';
         helper.className = 'text-[11px] text-emerald-700 bg-emerald-50/70 px-3 py-2 rounded-xl border border-emerald-100';
         submitBtn.className = 'ios-btn w-full py-3.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-600/25';
         submitBtn.textContent = 'Simpan Pemasukan (+Surplus)';
         catSelect.value = 'Gaji/Uang Saku';
-      } else {
-        btnInit.className = 'py-2 text-xs font-bold rounded-lg bg-white text-blue-600 shadow-sm transition-all';
-        title.textContent = 'Catat Saldo Awal / Tabungan';
-        helper.textContent = 'Menghitung total uang bank + fisik ke Saldo Riil tanpa mengubah jatah Rp 32.000/hari.';
+      } else if (type === 'initial') {
+        btnInit.className = 'py-2 text-[11px] font-bold rounded-lg bg-white text-blue-600 shadow-sm transition-all';
+        title.textContent = 'Catat Saldo Awal';
+        walletLabel.textContent = 'Simpan di Dompet Mana?';
+        helper.textContent = 'Mengisi saldo awal Bank Digital atau Dompet Fisik tanpa mengubah jatah Rp 32.000/hari.';
         helper.className = 'text-[11px] text-blue-700 bg-blue-50/70 px-3 py-2 rounded-xl border border-blue-100';
         submitBtn.className = 'ios-btn w-full py-3.5 rounded-2xl bg-blue-600 text-white font-bold text-sm shadow-lg shadow-blue-600/25';
         submitBtn.textContent = 'Simpan Saldo Awal';
         catSelect.value = 'Saldo Bank/Fisik';
+      } else {
+        btnTrans.className = 'py-2 text-[11px] font-bold rounded-lg bg-white text-purple-600 shadow-sm transition-all';
+        title.textContent = 'Pindah Saldo (Tarik / Setor)';
+        walletSection.classList.add('hidden');
+        transferSection.classList.remove('hidden');
+        helper.textContent = 'Memindahkan uang antara Bank Digital & Dompet Fisik tanpa memotong jatah harian.';
+        helper.className = 'text-[11px] text-purple-700 bg-purple-50/70 px-3 py-2 rounded-xl border border-purple-100';
+        submitBtn.className = 'ios-btn w-full py-3.5 rounded-2xl bg-purple-600 text-white font-bold text-sm shadow-lg shadow-purple-600/25';
+        submitBtn.textContent = 'Simpan Pemindahan Saldo';
+        catSelect.value = 'Tarik Tunai / Setor';
       }
     }
 
@@ -1004,6 +1197,8 @@
     function saveTransaction(e) {
       e.preventDefault();
       const type = document.getElementById('txType').value;
+      const wallet = document.getElementById('txWallet').value;
+      const transferDir = document.getElementById('txTransferDir').value;
       const amount = parseRupiah(document.getElementById('txAmount').value);
       const category = document.getElementById('txCategory').value;
       const date = document.getElementById('txDate').value;
@@ -1021,6 +1216,8 @@
       const newTx = {
         id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         type,
+        wallet: type === 'transfer' ? undefined : wallet,
+        transferDir: type === 'transfer' ? transferDir : undefined,
         amount,
         category,
         note,
@@ -1041,7 +1238,9 @@
         ? 'Pengeluaran dicatat'
         : type === 'income'
           ? 'Pemasukan menambah surplus'
-          : 'Saldo awal dicatat';
+          : type === 'initial'
+            ? 'Saldo awal dicatat'
+            : 'Saldo berhasil dipindahkan';
       showToast(toastMsg);
     }
 
