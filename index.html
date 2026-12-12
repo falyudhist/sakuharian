@@ -94,7 +94,7 @@
         </div>
       </div>
 
-      <!-- Pemilih Bulan & Info Budget Aktif -->
+      <!-- Pemilih Bulan & Info Jatah Harian Aktif -->
       <div class="mt-3 flex items-center justify-between bg-white rounded-2xl p-2.5 shadow-sm border border-gray-100">
         <div class="flex items-center gap-2">
           <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -102,11 +102,11 @@
           </div>
           <div>
             <input type="month" id="monthSelector" onchange="handleMonthChange(this.value)" class="text-sm font-semibold text-gray-900 bg-transparent focus:outline-none cursor-pointer" />
-            <p class="text-[11px] text-gray-500" id="dailyBaseInfo">Jatah dasar: Rp 32.000 / hari • Mulai 12 Des</p>
+            <p class="text-[11px] text-gray-500" id="dailyBaseInfo">Jatah: Rp 32.000/hari • Mulai 12 Des</p>
           </div>
         </div>
         <button onclick="openModal('settingsModal')" class="ios-btn text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl">
-          Atur Target
+          Atur Jatah
         </button>
       </div>
     </header>
@@ -134,7 +134,7 @@
         <!-- Detail Perhitungan Rollover + Pemasukan -->
         <div class="mt-4 pt-3.5 border-t border-white/20 grid grid-cols-2 gap-3 text-xs">
           <div class="bg-black/10 rounded-2xl p-2.5">
-            <p class="text-white/75 text-[11px]" id="rolloverLabel">Akumulasi & Pemasukan</p>
+            <p class="text-white/75 text-[11px]" id="rolloverLabel">Rollover & Pemasukan</p>
             <p id="rolloverAmountDisplay" class="font-bold text-sm mt-0.5">+Rp 0</p>
           </div>
           <div class="bg-black/10 rounded-2xl p-2.5">
@@ -180,7 +180,7 @@
         </div>
       </section>
 
-      <!-- GRID RINGKASAN BULANAN (3 KARTU: PEMASUKAN, PENGELUARAN, TOTAL SALDO RIIL) -->
+      <!-- GRID RINGKASAN BULANAN (3 KARTU: PEMASUKAN, PENGELUARAN, TOTAL RIIL) -->
       <section class="grid grid-cols-3 gap-2.5">
         <!-- Pemasukan -->
         <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
@@ -210,18 +210,18 @@
         </div>
       </section>
 
-      <!-- Progress Bar Budget Bulanan -->
+      <!-- Progress Bar Pemakaian Dana Riil -->
       <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100">
         <div class="flex justify-between items-center text-xs mb-1.5">
-          <span class="font-semibold text-gray-700">Pemakaian Jatah Bulanan</span>
-          <span id="budgetPercentText" class="font-bold text-gray-900">0% dari Rp 1.000.000</span>
+          <span class="font-semibold text-gray-700">Pemakaian Dana Riil</span>
+          <span id="budgetPercentText" class="font-bold text-gray-900">0% dari Rp 0</span>
         </div>
         <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
           <div id="budgetProgressBar" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width: 0%"></div>
         </div>
         <div class="flex justify-between items-center text-[11px] text-gray-500 mt-1.5">
           <span id="initialBalanceSubtitle">Saldo Awal: Rp 0</span>
-          <span id="remainingAllowanceSubtitle">Sisa Jatah Bulanan: Rp 1.000.000</span>
+          <span id="remainingAllowanceSubtitle">Sisa Dana Riil: Rp 0</span>
         </div>
       </section>
 
@@ -391,7 +391,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 2: PENGATURAN BUDGET & DATA                                     -->
+  <!-- MODAL 2: PENGATURAN JATAH HARIAN & DATA                               -->
   <!-- ===================================================================== -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden">
     <div onclick="closeModal('settingsModal')" class="sheet-backdrop fixed inset-0 bg-black/40 backdrop-blur-[2px] opacity-0"></div>
@@ -399,41 +399,32 @@
       <div class="w-10 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
       
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-gray-900">Pengaturan Budget & Data</h3>
+        <h3 class="text-lg font-bold text-gray-900">Pengaturan Jatah & Data</h3>
         <button onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
           <i class="ph-bold ph-x"></i>
         </button>
       </div>
 
-      <!-- Form Target Budget -->
+      <!-- Form Jatah Harian -->
       <div class="space-y-4">
         <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-3.5 space-y-3">
-          <div>
-            <label class="block text-xs font-bold text-blue-900 mb-1">Target Dasar Pengeluaran Bulanan</label>
-            <div class="relative">
-              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-gray-500">Rp</span>
-              <input type="text" inputmode="numeric" id="budgetInput" oninput="formatCurrencyInput(this); handleBudgetInputSync();"
-                class="w-full pl-10 pr-4 py-2.5 bg-white border border-blue-200 rounded-xl text-lg font-extrabold text-gray-900 focus:outline-none focus:border-blue-500" />
-            </div>
-            <p class="text-[11px] text-blue-700/80 mt-1">
-              <strong>Pemasukan</strong> menambah surplus harian. <strong>Saldo Awal</strong> dihitung ke Bank Digital / Dompet Fisik tanpa mengubah jatah harian.
-            </p>
-          </div>
-
           <!-- Jatah Dasar Harian -->
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="block text-xs font-bold text-blue-900">Jatah Dasar Per Hari</label>
               <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 cursor-pointer">
                 <input type="checkbox" id="autoDailyToggle" onchange="toggleAutoDaily()" class="rounded text-blue-600 focus:ring-0" />
-                <span>Hitung otomatis</span>
+                <span>Bagi rata dari Dana Riil</span>
               </label>
             </div>
             <div class="relative">
               <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-gray-500">Rp</span>
               <input type="text" inputmode="numeric" id="dailyBaseInput" oninput="formatCurrencyInput(this); updateBudgetPreview();"
-                class="w-full pl-10 pr-4 py-2 bg-white border border-blue-200 rounded-xl text-base font-bold text-gray-900 focus:outline-none focus:border-blue-500 disabled:bg-gray-100 disabled:text-gray-500" />
+                class="w-full pl-10 pr-4 py-2.5 bg-white border border-blue-200 rounded-xl text-lg font-extrabold text-gray-900 focus:outline-none focus:border-blue-500 disabled:bg-gray-100 disabled:text-gray-500" />
             </div>
+            <p class="text-[11px] text-blue-700/80 mt-1">
+              Total Dana Riil selalu mengikuti <strong>Saldo Awal + Pemasukan</strong> yang kamu catat, bukan angka patokan tetap.
+            </p>
           </div>
 
           <!-- Tanggal Mulai Hitung -->
@@ -642,19 +633,14 @@
     }
 
     // =========================================================================
-    // LOGIKA INTI: JATAH HARIAN + ROLLOVER + PEMISAHAN BANK DIGITAL & DOMPET FISIK
+    // LOGIKA INTI: SINKRON DENGAN DATA RIIL (SALDO AWAL + PEMASUKAN)
     // =========================================================================
-    function getMonthBudget(monthStr) {
-      return appState.budgets[monthStr] !== undefined ? appState.budgets[monthStr] : 1000000;
-    }
-
-    function calculateDailyBase(monthStr) {
-      if (!appState.autoDaily && appState.customDailyBase > 0) {
-        return appState.customDailyBase;
+    function calculateDailyBase(monthStr, totalRealPool = 0) {
+      if (appState.autoDaily && totalRealPool > 0) {
+        const daysInMonth = getDaysInMonth(monthStr);
+        return Math.floor((totalRealPool / daysInMonth) / 1000) * 1000;
       }
-      const monthlyBudget = getMonthBudget(monthStr);
-      const daysInMonth = getDaysInMonth(monthStr);
-      return Math.floor((monthlyBudget / daysInMonth) / 1000) * 1000;
+      return appState.customDailyBase > 0 ? appState.customDailyBase : 32000;
     }
 
     function formatShortDate(dateStr) {
@@ -669,14 +655,12 @@
       const todayStr = getLocalTodayStr();
       const currentMonthStr = getCurrentMonthStr();
       const daysInMonth = getDaysInMonth(monthStr);
-      const monthlyBudget = getMonthBudget(monthStr);
-      const dailyBase = calculateDailyBase(monthStr);
 
       // Filter transaksi pada bulan terpilih
       const monthTxs = appState.transactions.filter(t => t.date && t.date.startsWith(monthStr));
 
-      let totalInitial = 0; // Saldo Awal / Tabungan
-      let totalIncome = 0;  // Pemasukan tambahan
+      let totalInitial = 0; // Saldo Awal
+      let totalIncome = 0;  // Pemasukan reguler
       let totalExpense = 0; // Pengeluaran
       const expenseByDay = {};
       const incomeByDay = {};
@@ -688,7 +672,7 @@
 
       appState.transactions.forEach(tx => {
         if (!tx.date || tx.date > maxMonthDate) return;
-        const wallet = tx.wallet === 'cash' ? 'cash' : 'bank'; // default data lama masuk bank
+        const wallet = tx.wallet === 'cash' ? 'cash' : 'bank';
 
         if (tx.type === 'initial' || tx.type === 'income') {
           if (wallet === 'cash') cashBalance += tx.amount;
@@ -701,7 +685,6 @@
             cashBalance -= tx.amount;
             bankBalance += tx.amount;
           } else {
-            // default: bank_to_cash (tarik tunai)
             bankBalance -= tx.amount;
             cashBalance += tx.amount;
           }
@@ -719,8 +702,11 @@
           totalExpense += tx.amount;
           expenseByDay[dayNum] = (expenseByDay[dayNum] || 0) + tx.amount;
         }
-        // tx.type === 'transfer' tidak dihitung sebagai pengeluaran/pemasukan bulanan
       });
+
+      // Total Dana Riil = Saldo Awal + Pemasukan (tanpa patokan Rp 1.000.000 fiktif)
+      const totalRealPool = totalInitial + totalIncome;
+      const dailyBase = calculateDailyBase(monthStr, totalRealPool);
 
       // Tentukan hari acuan akhir
       let referenceDay = 1;
@@ -763,15 +749,12 @@
       const incomeToday = incomeByDay[referenceDay] || 0;
       const spentToday = expenseByDay[referenceDay] || 0;
 
-      // Total surplus tambahan (sisa hemat + pemasukan reguler, TANPA Saldo Awal & Transfer)
+      // Total surplus tambahan (sisa hemat + pemasukan reguler)
       const totalExtraSurplus = carryOverFromYesterday + incomeToday;
 
       // Jatah tersedia hari ini
       const todayAvailableBeforeSpend = dailyBase + totalExtraSurplus;
       const todayRemaining = todayAvailableBeforeSpend - spentToday;
-
-      // Total plafon jatah bulanan (Target dasar + pemasukan reguler)
-      const totalMonthlyAllowancePool = monthlyBudget + totalIncome;
 
       // Total Saldo Riil (Bank Digital + Dompet Fisik)
       const realBalance = bankBalance + cashBalance;
@@ -779,8 +762,7 @@
       return {
         monthStr,
         daysInMonth,
-        monthlyBudget,
-        totalMonthlyAllowancePool,
+        totalRealPool,
         dailyBase,
         totalInitial,
         totalIncome,
@@ -788,7 +770,6 @@
         bankBalance,
         cashBalance,
         realBalance,
-        monthlyRemaining: totalMonthlyAllowancePool - totalExpense,
         startDay,
         startDateStr,
         referenceDay,
@@ -910,12 +891,12 @@
         ? 'text-xs sm:text-sm font-bold text-rose-600 truncate'
         : 'text-xs sm:text-sm font-bold text-indigo-700 truncate';
 
-      // Progress bar bulanan
-      const pct = m.totalMonthlyAllowancePool > 0 ? Math.min(100, Math.round((m.totalExpense / m.totalMonthlyAllowancePool) * 100)) : 0;
-      const actualPct = m.totalMonthlyAllowancePool > 0 ? Math.round((m.totalExpense / m.totalMonthlyAllowancePool) * 100) : 0;
-      document.getElementById('budgetPercentText').textContent = `${actualPct}% dari ${formatRupiah(m.totalMonthlyAllowancePool)}`;
+      // Progress bar mengikuti 100% Data Riil (Pengeluaran dibanding Total Dana Riil = Saldo Awal + Pemasukan)
+      const pct = m.totalRealPool > 0 ? Math.min(100, Math.round((m.totalExpense / m.totalRealPool) * 100)) : 0;
+      const actualPct = m.totalRealPool > 0 ? Math.round((m.totalExpense / m.totalRealPool) * 100) : 0;
+      document.getElementById('budgetPercentText').textContent = `${actualPct}% dari ${formatRupiah(m.totalRealPool)}`;
       document.getElementById('initialBalanceSubtitle').textContent = `Saldo Awal: ${formatRupiah(m.totalInitial)}`;
-      document.getElementById('remainingAllowanceSubtitle').textContent = `Sisa Jatah Bulanan: ${formatRupiah(m.monthlyRemaining)}`;
+      document.getElementById('remainingAllowanceSubtitle').textContent = `Sisa Dana Riil: ${formatRupiah(m.realBalance)}`;
 
       const bar = document.getElementById('budgetProgressBar');
       bar.style.width = `${pct}%`;
@@ -1018,7 +999,6 @@
                       : 'text-emerald-600';
                 const amountPrefix = isExp ? '-' : isTrans ? '' : '+';
 
-                // Label dompet kecil
                 let walletBadge = '';
                 if (isTrans) {
                   const dirLabel = item.transferDir === 'cash_to_bank' ? 'Fisik → Bank' : 'Bank → Fisik';
@@ -1160,7 +1140,7 @@
         btnInc.className = 'py-2 text-[11px] font-bold rounded-lg bg-white text-emerald-600 shadow-sm transition-all';
         title.textContent = 'Catat Pemasukan';
         walletLabel.textContent = 'Masuk ke Mana?';
-        helper.textContent = 'Menambah surplus jatah harian & menambah saldo dompet yang dipilih.';
+        helper.textContent = 'Menambah surplus jatah harian & menambah total dana riil.';
         helper.className = 'text-[11px] text-emerald-700 bg-emerald-50/70 px-3 py-2 rounded-xl border border-emerald-100';
         submitBtn.className = 'ios-btn w-full py-3.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-600/25';
         submitBtn.textContent = 'Simpan Pemasukan (+Surplus)';
@@ -1169,7 +1149,7 @@
         btnInit.className = 'py-2 text-[11px] font-bold rounded-lg bg-white text-blue-600 shadow-sm transition-all';
         title.textContent = 'Catat Saldo Awal';
         walletLabel.textContent = 'Simpan di Dompet Mana?';
-        helper.textContent = 'Mengisi saldo awal Bank Digital atau Dompet Fisik tanpa mengubah jatah Rp 32.000/hari.';
+        helper.textContent = 'Mengisi saldo awal Bank Digital atau Dompet Fisik & menambah Total Dana Riil.';
         helper.className = 'text-[11px] text-blue-700 bg-blue-50/70 px-3 py-2 rounded-xl border border-blue-100';
         submitBtn.className = 'ios-btn w-full py-3.5 rounded-2xl bg-blue-600 text-white font-bold text-sm shadow-lg shadow-blue-600/25';
         submitBtn.textContent = 'Simpan Saldo Awal';
@@ -1258,14 +1238,13 @@
       renderApp();
     }
 
-    // Pengaturan Budget & Tanggal Mulai
+    // Pengaturan Jatah Harian & Tanggal Mulai
     function syncSettingsModalValues() {
-      const currentBudget = getMonthBudget(appState.selectedMonth);
-      document.getElementById('budgetInput').value = formatRupiah(currentBudget, false);
+      const m = calculateRolloverMetrics();
       document.getElementById('autoDailyToggle').checked = appState.autoDaily;
       const dailyInput = document.getElementById('dailyBaseInput');
       dailyInput.disabled = appState.autoDaily;
-      dailyInput.value = formatRupiah(calculateDailyBase(appState.selectedMonth), false);
+      dailyInput.value = formatRupiah(m.dailyBase, false);
       document.getElementById('startDateInput').value = appState.startDate || getLocalTodayStr();
       updateBudgetPreview();
     }
@@ -1275,20 +1254,12 @@
       const dailyInput = document.getElementById('dailyBaseInput');
       dailyInput.disabled = isAuto;
       if (isAuto) {
-        const val = parseRupiah(document.getElementById('budgetInput').value);
+        const m = calculateRolloverMetrics();
         const days = getDaysInMonth(appState.selectedMonth);
-        const autoVal = Math.floor((val / days) / 1000) * 1000;
+        const autoVal = m.totalRealPool > 0 ? Math.floor((m.totalRealPool / days) / 1000) * 1000 : 32000;
         dailyInput.value = formatRupiah(autoVal, false);
       }
       updateBudgetPreview();
-    }
-
-    function handleBudgetInputSync() {
-      if (document.getElementById('autoDailyToggle').checked) {
-        toggleAutoDaily();
-      } else {
-        updateBudgetPreview();
-      }
     }
 
     function updateBudgetPreview() {
@@ -1298,15 +1269,10 @@
     }
 
     function saveBudgetSettings() {
-      const val = parseRupiah(document.getElementById('budgetInput').value);
       const isAuto = document.getElementById('autoDailyToggle').checked;
       const dailyVal = parseRupiah(document.getElementById('dailyBaseInput').value);
       const startVal = document.getElementById('startDateInput').value;
 
-      if (val < 0) {
-        showToast('Target budget tidak boleh negatif', 'error');
-        return;
-      }
       if (!isAuto && dailyVal <= 0) {
         showToast('Jatah harian harus lebih dari 0', 'error');
         return;
@@ -1316,7 +1282,6 @@
         return;
       }
 
-      appState.budgets[appState.selectedMonth] = val;
       appState.autoDaily = isAuto;
       if (!isAuto) {
         appState.customDailyBase = dailyVal;
