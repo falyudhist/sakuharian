@@ -79,7 +79,7 @@
     <header class="sticky top-0 z-30 bg-[#F2F2F7]/85 backdrop-blur-md px-4 pt-3 pb-2 border-b border-black/5">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-xs font-medium text-gray-500 uppercase tracking-wider" id="headerDateLabel">Kamis, 10 Des 2026</p>
+          <p class="text-xs font-medium text-gray-500 uppercase tracking-wider" id="headerDateLabel">Sabtu, 12 Des 2026</p>
           <h1 class="text-2xl font-bold tracking-tight text-gray-900">SakuHarian</h1>
         </div>
         <div class="flex items-center gap-2">
@@ -102,7 +102,7 @@
           </div>
           <div>
             <input type="month" id="monthSelector" onchange="handleMonthChange(this.value)" class="text-sm font-semibold text-gray-900 bg-transparent focus:outline-none cursor-pointer" />
-            <p class="text-[11px] text-gray-500" id="dailyBaseInfo">Jatah dasar: Rp 32.000 / hari • Mulai 10 Des</p>
+            <p class="text-[11px] text-gray-500" id="dailyBaseInfo">Jatah dasar: Rp 32.000 / hari • Mulai 12 Des</p>
           </div>
         </div>
         <button onclick="openModal('settingsModal')" class="ios-btn text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl">
@@ -114,7 +114,7 @@
     <!-- Konten Utama -->
     <main class="flex-1 px-4 pt-4 space-y-4">
 
-      <!-- KARTU UTAMA: JATAH HARI INI (ROLLOVER SMART CARD) -->
+      <!-- KARTU UTAMA: JATAH HARI INI (ROLLOVER SMART CARD + BONUS PEMASUKAN) -->
       <section id="heroCard" class="rounded-3xl p-5 text-white shadow-lg transition-all duration-300 bg-gradient-to-br from-emerald-500 to-teal-600">
         <div class="flex items-start justify-between">
           <div>
@@ -124,17 +124,17 @@
               </span>
             </div>
             <p class="text-white/85 text-xs font-medium mt-2.5" id="heroSubtitle">Sisa Jatah Pengeluaran Hari Ini</p>
-            <h2 id="todayRemainingDisplay" class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-0.5">Rp 32.258</h2>
+            <h2 id="todayRemainingDisplay" class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-0.5">Rp 32.000</h2>
           </div>
           <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center text-2xl">
             <i id="heroIcon" class="ph-fill ph-wallet"></i>
           </div>
         </div>
 
-        <!-- Detail Perhitungan Rollover (Kemarin vs Hari Ini) -->
+        <!-- Detail Perhitungan Rollover + Pemasukan -->
         <div class="mt-4 pt-3.5 border-t border-white/20 grid grid-cols-2 gap-3 text-xs">
           <div class="bg-black/10 rounded-2xl p-2.5">
-            <p class="text-white/75 text-[11px]" id="rolloverLabel">Carry-over Kemarin</p>
+            <p class="text-white/75 text-[11px]" id="rolloverLabel">Akumulasi & Pemasukan</p>
             <p id="rolloverAmountDisplay" class="font-bold text-sm mt-0.5">+Rp 0</p>
           </div>
           <div class="bg-black/10 rounded-2xl p-2.5">
@@ -145,7 +145,7 @@
 
         <!-- Penjelasan Singkat Otomatis -->
         <p id="rolloverExplanation" class="mt-3 text-[11px] leading-relaxed text-white/90 bg-white/10 rounded-xl px-3 py-2">
-          Jatah dasar harian Rp 32.258. Belum ada pengeluaran hari ini.
+          Jatah dasar harian Rp 32.000. Belum ada pengeluaran hari ini.
         </p>
       </section>
 
@@ -169,11 +169,11 @@
           <p id="monthlyExpenseDisplay" class="text-xs sm:text-sm font-bold text-gray-900 truncate">Rp 0</p>
         </div>
 
-        <!-- Sisa Target Bulanan -->
+        <!-- Total Sisa Dana Bulanan -->
         <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
           <div class="flex items-center gap-1 text-blue-600 mb-1">
             <i class="ph-bold ph-piggy-bank text-sm"></i>
-            <span class="text-[11px] font-semibold">Sisa Target</span>
+            <span class="text-[11px] font-semibold">Sisa Dana</span>
           </div>
           <p id="monthlyRemainingDisplay" class="text-xs sm:text-sm font-bold text-gray-900 truncate">Rp 1.000.000</p>
         </div>
@@ -182,7 +182,7 @@
       <!-- Progress Bar Budget Bulanan -->
       <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100">
         <div class="flex justify-between items-center text-xs mb-1.5">
-          <span class="font-semibold text-gray-700">Pemakaian Budget Bulanan</span>
+          <span class="font-semibold text-gray-700">Pemakaian Dana Bulanan</span>
           <span id="budgetPercentText" class="font-bold text-gray-900">0% dari Rp 1.000.000</span>
         </div>
         <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
@@ -289,7 +289,7 @@
         <!-- Keterangan -->
         <div>
           <label class="block text-xs font-semibold text-gray-500 mb-1">Keterangan (Opsional)</label>
-          <input type="text" id="txNote" placeholder="Contoh: Nasi goreng, bensin, kopi..."
+          <input type="text" id="txNote" placeholder="Contoh: Nasi goreng, bensin, uang saku..."
             class="w-full px-3.5 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-blue-500" />
         </div>
 
@@ -319,12 +319,15 @@
       <div class="space-y-4">
         <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-3.5 space-y-3">
           <div>
-            <label class="block text-xs font-bold text-blue-900 mb-1">Target Maksimal Pengeluaran Bulanan</label>
+            <label class="block text-xs font-bold text-blue-900 mb-1">Target Dasar Pengeluaran Bulanan</label>
             <div class="relative">
               <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-gray-500">Rp</span>
               <input type="text" inputmode="numeric" id="budgetInput" oninput="formatCurrencyInput(this); handleBudgetInputSync();"
                 class="w-full pl-10 pr-4 py-2.5 bg-white border border-blue-200 rounded-xl text-lg font-extrabold text-gray-900 focus:outline-none focus:border-blue-500" />
             </div>
+            <p class="text-[11px] text-blue-700/80 mt-1">
+              Setiap pemasukan yang dicatat akan otomatis menambah saldo & surplus harian di luar patokan ini.
+            </p>
           </div>
 
           <!-- Jatah Dasar Harian -->
@@ -349,7 +352,7 @@
             <input type="date" id="startDateInput" onchange="updateBudgetPreview()"
               class="w-full px-3 py-2 bg-white border border-blue-200 rounded-xl text-xs font-semibold text-gray-900 focus:outline-none focus:border-blue-500" />
             <p class="text-[11px] text-blue-700/80 mt-1">
-              Jatah harian & akumulasi surplus/minus dihitung mulai tanggal ini (bukan dari tanggal 1).
+              Jatah harian, surplus pemasukan, & sisa hemat dihitung mulai tanggal ini.
             </p>
           </div>
 
@@ -451,7 +454,7 @@
 
   <script>
     // =========================================================================
-    // STATE & PENYIMPANAN LOCALSTORAGE
+    // STATE & PENYIMPANAN LOCALSTORAGE (TETAP MENGGUNAKAN KEY LAMA AGAR AMAN)
     // =========================================================================
     const STORAGE_KEY = 'sakuharian_finance_v2';
 
@@ -556,7 +559,7 @@
     }
 
     // =========================================================================
-    // LOGIKA INTI: PERHITUNGAN JATAH HARIAN & ROLLOVER BUDGET
+    // LOGIKA INTI: JATAH HARIAN + ROLLOVER + BONUS PEMASUKAN
     // =========================================================================
     function getMonthBudget(monthStr) {
       return appState.budgets[monthStr] !== undefined ? appState.budgets[monthStr] : 1000000;
@@ -568,7 +571,6 @@
       }
       const monthlyBudget = getMonthBudget(monthStr);
       const daysInMonth = getDaysInMonth(monthStr);
-      // Pembulatan ribuan terdekat (misal 1.000.000 / 31 = 32.258 -> 32.000)
       return Math.floor((monthlyBudget / daysInMonth) / 1000) * 1000;
     }
 
@@ -592,19 +594,21 @@
 
       let totalIncome = 0;
       let totalExpense = 0;
-      const expenseByDay = {}; // { 10: 15000 }
+      const expenseByDay = {};
+      const incomeByDay = {};
 
       monthTxs.forEach(tx => {
+        const dayNum = parseInt(tx.date.split('-')[2], 10);
         if (tx.type === 'income') {
           totalIncome += tx.amount;
+          incomeByDay[dayNum] = (incomeByDay[dayNum] || 0) + tx.amount;
         } else {
           totalExpense += tx.amount;
-          const dayNum = parseInt(tx.date.split('-')[2], 10);
           expenseByDay[dayNum] = (expenseByDay[dayNum] || 0) + tx.amount;
         }
       });
 
-      // Tentukan hari acuan akhir (jika bulan berjalan = hari ini; bulan lalu = akhir bulan; bulan depan = tgl 1)
+      // Tentukan hari acuan akhir (bulan berjalan = hari ini; bulan lalu = akhir bulan; bulan depan = tgl 1)
       let referenceDay = 1;
       const isCurrentMonth = (monthStr === currentMonthStr);
       const isPastMonth = (monthStr < currentMonthStr);
@@ -623,52 +627,63 @@
       if (startDateStr.startsWith(monthStr)) {
         startDay = parseInt(startDateStr.split('-')[2], 10);
       } else if (startDateStr > `${monthStr}-${String(daysInMonth).padStart(2, '0')}`) {
-        // Jika tanggal mulai lebih besar dari bulan yang sedang dilihat
         startDay = referenceDay;
       }
 
-      // Pastikan startDay tidak melebihi referenceDay
       if (startDay > referenceDay) {
         startDay = referenceDay;
       }
 
-      // Hitung pengeluaran dari startDay sampai kemarin (referenceDay - 1)
+      // Hitung pengeluaran & pemasukan dari startDay sampai kemarin (referenceDay - 1)
       let spentBeforeToday = 0;
+      let incomeBeforeToday = 0;
       for (let d = startDay; d < referenceDay; d++) {
         spentBeforeToday += (expenseByDay[d] || 0);
+        incomeBeforeToday += (incomeByDay[d] || 0);
       }
 
-      // Jumlah hari yang sudah berlalu sebelum hari ini sejak startDay
+      // Jumlah hari sebelum hari ini sejak startDay
       const elapsedDaysBeforeToday = Math.max(0, referenceDay - startDay);
       const allowanceBeforeToday = dailyBase * elapsedDaysBeforeToday;
-      const carryOverFromYesterday = allowanceBeforeToday - spentBeforeToday;
+      const carryOverFromYesterday = (allowanceBeforeToday - spentBeforeToday) + incomeBeforeToday;
 
-      // Pengeluaran khusus pada referenceDay (hari ini)
+      // Pemasukan & pengeluaran khusus pada referenceDay (hari ini)
+      const incomeToday = incomeByDay[referenceDay] || 0;
       const spentToday = expenseByDay[referenceDay] || 0;
 
-      // Jatah tersedia hari ini = Jatah dasar hari ini + carryOverFromYesterday - pengeluaran hari ini
-      const todayAvailableBeforeSpend = dailyBase + carryOverFromYesterday;
+      // Total surplus tambahan (dari sisa hemat kemarin + pemasukan kemarin + pemasukan hari ini)
+      const totalExtraSurplus = carryOverFromYesterday + incomeToday;
+
+      // Jatah tersedia hari ini = Jatah dasar hari ini + totalExtraSurplus - pengeluaran hari ini
+      const todayAvailableBeforeSpend = dailyBase + totalExtraSurplus;
       const todayRemaining = todayAvailableBeforeSpend - spentToday;
+
+      // Total dana bulanan (target dasar + semua pemasukan bulan ini)
+      const totalMonthlyPool = monthlyBudget + totalIncome;
 
       return {
         monthStr,
         daysInMonth,
         monthlyBudget,
+        totalMonthlyPool,
         dailyBase,
         totalIncome,
         totalExpense,
-        monthlyRemaining: monthlyBudget - totalExpense,
+        monthlyRemaining: totalMonthlyPool - totalExpense,
         startDay,
         startDateStr,
         referenceDay,
         isCurrentMonth,
         isPastMonth,
         carryOverFromYesterday,
+        incomeToday,
+        totalExtraSurplus,
         spentToday,
         todayAvailableBeforeSpend,
         todayRemaining,
         monthTxs,
-        expenseByDay
+        expenseByDay,
+        incomeByDay
       };
     }
 
@@ -702,28 +717,26 @@
       if (m.isCurrentMonth) {
         heroSubtitle.textContent = `Sisa Jatah Hari Ini (Tgl ${m.referenceDay})`;
         rolloverLabel.textContent = isFirstDay
-          ? `Hari Ke-1 (Mulai Tgl ${m.startDay})`
-          : `Carry-over (Tgl ${m.startDay}–${m.referenceDay - 1})`;
+          ? `Surplus / Pemasukan`
+          : `Rollover & Pemasukan`;
         todaySpentLabel.textContent = `Terpakai Hari Ini`;
       } else if (m.isPastMonth) {
         heroSubtitle.textContent = `Sisa Akumulasi Akhir Bulan`;
-        rolloverLabel.textContent = `Carry-over (Tgl ${m.startDay}–${m.daysInMonth - 1})`;
+        rolloverLabel.textContent = `Rollover & Pemasukan`;
         todaySpentLabel.textContent = `Terpakai Tgl ${m.daysInMonth}`;
       } else {
         heroSubtitle.textContent = `Estimasi Jatah Hari Ke-1`;
-        rolloverLabel.textContent = `Carry-over Awal`;
+        rolloverLabel.textContent = `Surplus Awal`;
         todaySpentLabel.textContent = `Terpakai`;
       }
 
-      // Format carry over (+ / -)
-      if (isFirstDay) {
-        rolloverAmountDisplay.textContent = 'Rp 0 (Hari Pertama)';
-      } else if (m.carryOverFromYesterday > 0) {
-        rolloverAmountDisplay.textContent = `+${formatRupiah(m.carryOverFromYesterday)} (Surplus)`;
-      } else if (m.carryOverFromYesterday < 0) {
-        rolloverAmountDisplay.textContent = `${formatRupiah(m.carryOverFromYesterday)} (Minus)`;
+      // Format totalExtraSurplus (+ / -)
+      if (m.totalExtraSurplus > 0) {
+        rolloverAmountDisplay.textContent = `+${formatRupiah(m.totalExtraSurplus)} (Surplus)`;
+      } else if (m.totalExtraSurplus < 0) {
+        rolloverAmountDisplay.textContent = `${formatRupiah(m.totalExtraSurplus)} (Minus)`;
       } else {
-        rolloverAmountDisplay.textContent = 'Rp 0 (Pas)';
+        rolloverAmountDisplay.textContent = isFirstDay ? 'Rp 0 (Hari Pertama)' : 'Rp 0 (Pas)';
       }
 
       // Ubah warna & status kartu sesuai kondisi jatah hari ini
@@ -735,19 +748,33 @@
         statusBadge.innerHTML = '<i class="ph-fill ph-hourglass-medium"></i> Jatah Hari Ini Menipis';
       } else {
         heroCard.className = 'rounded-3xl p-5 text-white shadow-lg transition-all duration-300 bg-gradient-to-br from-emerald-500 to-teal-600';
-        statusBadge.innerHTML = (!isFirstDay && m.carryOverFromYesterday > 0)
-          ? '<i class="ph-fill ph-trend-up"></i> Dapat Bonus Surplus Kemarin'
-          : '<i class="ph-fill ph-check-circle"></i> Jatah Harian Aman';
+        if (m.incomeToday > 0 && m.carryOverFromYesterday > 0) {
+          statusBadge.innerHTML = '<i class="ph-fill ph-trend-up"></i> Surplus Kemarin + Pemasukan';
+        } else if (m.incomeToday > 0) {
+          statusBadge.innerHTML = '<i class="ph-fill ph-plus-circle"></i> Ketambahan Pemasukan';
+        } else if (!isFirstDay && m.carryOverFromYesterday > 0) {
+          statusBadge.innerHTML = '<i class="ph-fill ph-trend-up"></i> Dapat Bonus Surplus Kemarin';
+        } else {
+          statusBadge.innerHTML = '<i class="ph-fill ph-check-circle"></i> Jatah Harian Aman';
+        }
       }
 
-      // Penjelasan dinamis
-      if (isFirstDay) {
-        rolloverExplanation.textContent = `Hari ke-1 pencatatan (${formatShortDate(m.startDateStr)}). Jatah awal ${formatRupiah(m.dailyBase)}. Jika hari ini hemat, sisanya otomatis menambah jatah besok.`;
+      // Penjelasan dinamis di bagian bawah kartu utama
+      if (isFirstDay && m.incomeToday === 0) {
+        rolloverExplanation.textContent = `Hari ke-1 pencatatan (${formatShortDate(m.startDateStr)}). Jatah awal ${formatRupiah(m.dailyBase)}. Jika hemat atau ada pemasukan, otomatis menambah surplus.`;
       } else {
-        const signText = m.carryOverFromYesterday >= 0
-          ? `ditambah surplus sebelumnya ${formatRupiah(m.carryOverFromYesterday)}`
-          : `dikurangi kelebihan pakai sebelumnya ${formatRupiah(Math.abs(m.carryOverFromYesterday))}`;
-        rolloverExplanation.textContent = `Jatah dasar ${formatRupiah(m.dailyBase)} ${signText} = ${formatRupiah(m.todayAvailableBeforeSpend)} untuk hari ini.`;
+        const parts = [`Jatah dasar ${formatRupiah(m.dailyBase)}`];
+        if (!isFirstDay && m.carryOverFromYesterday !== 0) {
+          parts.push(
+            m.carryOverFromYesterday > 0
+              ? `surplus sebelumnya +${formatRupiah(m.carryOverFromYesterday)}`
+              : `minus sebelumnya ${formatRupiah(m.carryOverFromYesterday)}`
+          );
+        }
+        if (m.incomeToday > 0) {
+          parts.push(`pemasukan hari ini +${formatRupiah(m.incomeToday)}`);
+        }
+        rolloverExplanation.textContent = `${parts.join(' • ')} = Total jatah ${formatRupiah(m.todayAvailableBeforeSpend)}.`;
       }
 
       // Update Ringkasan Bulanan
@@ -760,10 +787,10 @@
         ? 'text-xs sm:text-sm font-bold text-rose-600 truncate'
         : 'text-xs sm:text-sm font-bold text-gray-900 truncate';
 
-      // Progress bar bulanan
-      const pct = m.monthlyBudget > 0 ? Math.min(100, Math.round((m.totalExpense / m.monthlyBudget) * 100)) : 0;
-      const actualPct = m.monthlyBudget > 0 ? Math.round((m.totalExpense / m.monthlyBudget) * 100) : 0;
-      document.getElementById('budgetPercentText').textContent = `${actualPct}% dari ${formatRupiah(m.monthlyBudget)}`;
+      // Progress bar bulanan (membandingkan pengeluaran terhadap total dana bulanan)
+      const pct = m.totalMonthlyPool > 0 ? Math.min(100, Math.round((m.totalExpense / m.totalMonthlyPool) * 100)) : 0;
+      const actualPct = m.totalMonthlyPool > 0 ? Math.round((m.totalExpense / m.totalMonthlyPool) * 100) : 0;
+      document.getElementById('budgetPercentText').textContent = `${actualPct}% dari ${formatRupiah(m.totalMonthlyPool)}`;
       const bar = document.getElementById('budgetProgressBar');
       bar.style.width = `${pct}%`;
       bar.className = actualPct > 100
@@ -815,16 +842,17 @@
       sortedDates.forEach(dateStr => {
         const dayItems = grouped[dateStr];
         const dayExpense = dayItems.filter(i => i.type === 'expense').reduce((s, i) => s + i.amount, 0);
-        const diffFromBase = metrics.dailyBase - dayExpense;
+        const dayIncome = dayItems.filter(i => i.type === 'income').reduce((s, i) => s + i.amount, 0);
+        const netDayDiff = (metrics.dailyBase + dayIncome) - dayExpense;
         const isToday = dateStr === todayStr;
 
-        // Status badge per hari dibanding jatah dasar
+        // Status badge per hari dibanding jatah dasar + pemasukan hari itu
         let dayStatusHtml = '';
-        if (dayExpense > 0) {
-          if (diffFromBase >= 0) {
-            dayStatusHtml = `<span class="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Hemat +${formatRupiah(diffFromBase, false)}</span>`;
+        if (dayExpense > 0 || dayIncome > 0) {
+          if (netDayDiff >= 0) {
+            dayStatusHtml = `<span class="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Surplus +${formatRupiah(netDayDiff, false)}</span>`;
           } else {
-            dayStatusHtml = `<span class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">Lebih ${formatRupiah(Math.abs(diffFromBase), false)}</span>`;
+            dayStatusHtml = `<span class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">Lebih ${formatRupiah(Math.abs(netDayDiff), false)}</span>`;
           }
         }
 
@@ -900,7 +928,6 @@
       document.getElementById('txAmount').value = '';
       document.getElementById('txNote').value = '';
 
-      // Set default tanggal ke hari ini jika bulan terpilih adalah bulan saat ini, jika tidak tanggal 1 bulan terpilih
       const todayStr = getLocalTodayStr();
       if (todayStr.startsWith(appState.selectedMonth)) {
         document.getElementById('txDate').value = todayStr;
@@ -932,7 +959,7 @@
         btnExp.className = 'py-2 text-xs font-semibold rounded-lg text-gray-500 transition-all';
         title.textContent = 'Catat Pemasukan';
         submitBtn.className = 'ios-btn w-full py-3.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-600/25';
-        submitBtn.textContent = 'Simpan Pemasukan';
+        submitBtn.textContent = 'Simpan Pemasukan (+Surplus)';
         catSelect.value = 'Gaji/Uang Saku';
       }
     }
@@ -972,16 +999,14 @@
       };
 
       appState.transactions.push(newTx);
-      // Otomatis pindah tampilan ke bulan transaksi yang baru dicatat
       appState.selectedMonth = date.slice(0, 7);
-      // Jika pengguna mencatat transaksi sebelum startDate saat ini, sesuaikan startDate otomatis agar akurat
       if (date < appState.startDate) {
         appState.startDate = date;
       }
       saveState();
       closeModal('transactionModal');
       renderApp();
-      showToast(type === 'expense' ? 'Pengeluaran dicatat' : 'Pemasukan dicatat');
+      showToast(type === 'expense' ? 'Pengeluaran dicatat' : 'Pemasukan menambah surplus');
     }
 
     function deleteTransaction(id) {
@@ -1043,8 +1068,8 @@
       const dailyVal = parseRupiah(document.getElementById('dailyBaseInput').value);
       const startVal = document.getElementById('startDateInput').value;
 
-      if (val <= 0) {
-        showToast('Target budget harus lebih dari 0', 'error');
+      if (val < 0) {
+        showToast('Target budget tidak boleh negatif', 'error');
         return;
       }
       if (!isAuto && dailyVal <= 0) {
