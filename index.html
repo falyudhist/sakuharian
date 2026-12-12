@@ -149,7 +149,7 @@
         </p>
       </section>
 
-      <!-- GRID RINGKASAN BULANAN (3 KARTU) -->
+      <!-- GRID RINGKASAN BULANAN (3 KARTU: PEMASUKAN, PENGELUARAN, SALDO RIIL) -->
       <section class="grid grid-cols-3 gap-2.5">
         <!-- Pemasukan -->
         <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
@@ -169,24 +169,28 @@
           <p id="monthlyExpenseDisplay" class="text-xs sm:text-sm font-bold text-gray-900 truncate">Rp 0</p>
         </div>
 
-        <!-- Total Sisa Dana Bulanan -->
+        <!-- Saldo Riil (Saldo Awal + Pemasukan - Pengeluaran) -->
         <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
           <div class="flex items-center gap-1 text-blue-600 mb-1">
-            <i class="ph-bold ph-piggy-bank text-sm"></i>
-            <span class="text-[11px] font-semibold">Sisa Dana</span>
+            <i class="ph-bold ph-bank text-sm"></i>
+            <span class="text-[11px] font-semibold">Saldo Riil</span>
           </div>
-          <p id="monthlyRemainingDisplay" class="text-xs sm:text-sm font-bold text-gray-900 truncate">Rp 1.000.000</p>
+          <p id="realBalanceDisplay" class="text-xs sm:text-sm font-bold text-gray-900 truncate">Rp 0</p>
         </div>
       </section>
 
       <!-- Progress Bar Budget Bulanan -->
       <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100">
         <div class="flex justify-between items-center text-xs mb-1.5">
-          <span class="font-semibold text-gray-700">Pemakaian Dana Bulanan</span>
+          <span class="font-semibold text-gray-700">Pemakaian Jatah Bulanan</span>
           <span id="budgetPercentText" class="font-bold text-gray-900">0% dari Rp 1.000.000</span>
         </div>
         <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
           <div id="budgetProgressBar" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <div class="flex justify-between items-center text-[11px] text-gray-500 mt-1.5">
+          <span id="initialBalanceSubtitle">Saldo Awal/Tabungan: Rp 0</span>
+          <span id="remainingAllowanceSubtitle">Sisa Jatah Bulanan: Rp 1.000.000</span>
         </div>
       </section>
 
@@ -207,14 +211,18 @@
 
     <!-- Floating Bottom Action Bar ala iOS -->
     <div class="fixed bottom-0 inset-x-0 z-30 bg-gradient-to-t from-[#F2F2F7] via-[#F2F2F7]/95 to-transparent pt-3 pb-4 px-4" style="padding-bottom: calc(16px + env(safe-area-inset-bottom));">
-      <div class="max-w-md mx-auto flex gap-2.5">
-        <button onclick="openAddTransaction('expense')" class="ios-btn flex-1 bg-gray-900 text-white font-semibold py-3.5 px-4 rounded-2xl shadow-lg shadow-gray-900/15 flex items-center justify-center gap-2 text-sm">
+      <div class="max-w-md mx-auto flex gap-2">
+        <button onclick="openAddTransaction('expense')" class="ios-btn flex-1 bg-gray-900 text-white font-semibold py-3.5 px-3 rounded-2xl shadow-lg shadow-gray-900/15 flex items-center justify-center gap-1.5 text-xs sm:text-sm">
           <i class="ph-bold ph-minus-circle text-lg text-rose-400"></i>
-          <span>Catat Pengeluaran</span>
+          <span>Keluar</span>
         </button>
-        <button onclick="openAddTransaction('income')" class="ios-btn bg-white text-emerald-700 border border-emerald-200 font-semibold py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-1.5 text-sm">
+        <button onclick="openAddTransaction('income')" class="ios-btn bg-white text-emerald-700 border border-emerald-200 font-semibold py-3.5 px-3.5 rounded-2xl shadow-md flex items-center justify-center gap-1 text-xs sm:text-sm">
           <i class="ph-bold ph-plus-circle text-lg text-emerald-600"></i>
           <span>Masuk</span>
+        </button>
+        <button onclick="openAddTransaction('initial')" class="ios-btn bg-white text-blue-700 border border-blue-200 font-semibold py-3.5 px-3.5 rounded-2xl shadow-md flex items-center justify-center gap-1 text-xs sm:text-sm">
+          <i class="ph-bold ph-vault text-lg text-blue-600"></i>
+          <span>Saldo Awal</span>
         </button>
       </div>
     </div>
@@ -230,24 +238,32 @@
       <!-- Handle bar iOS -->
       <div class="w-10 h-1.5 bg-gray-300 rounded-full mx-auto mb-4"></div>
       
-      <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center justify-between mb-3">
         <h3 id="modalTxTitle" class="text-lg font-bold text-gray-900">Catat Pengeluaran</h3>
         <button onclick="closeModal('transactionModal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
           <i class="ph-bold ph-x"></i>
         </button>
       </div>
 
-      <form id="transactionForm" onsubmit="saveTransaction(event)" class="space-y-4">
-        <!-- Segmented Control Jenis Transaksi -->
-        <div class="grid grid-cols-2 p-1 bg-gray-100 rounded-xl">
+      <form id="transactionForm" onsubmit="saveTransaction(event)" class="space-y-3.5">
+        <!-- Segmented Control 3 Jenis Transaksi -->
+        <div class="grid grid-cols-3 p-1 bg-gray-100 rounded-xl gap-1">
           <button type="button" id="btnTypeExpense" onclick="setTxType('expense')" class="py-2 text-xs font-bold rounded-lg bg-white text-rose-600 shadow-sm transition-all">
             Pengeluaran
           </button>
           <button type="button" id="btnTypeIncome" onclick="setTxType('income')" class="py-2 text-xs font-semibold rounded-lg text-gray-500 transition-all">
             Pemasukan
           </button>
+          <button type="button" id="btnTypeInitial" onclick="setTxType('initial')" class="py-2 text-xs font-semibold rounded-lg text-gray-500 transition-all">
+            Saldo Awal
+          </button>
         </div>
         <input type="hidden" id="txType" value="expense" />
+
+        <!-- Info singkat sesuai jenis transaksi -->
+        <p id="txTypeHelperText" class="text-[11px] text-gray-600 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">
+          Mengurangi jatah harian & total saldo riil kamu.
+        </p>
 
         <!-- Input Nominal Besar -->
         <div>
@@ -277,6 +293,7 @@
               <option value="Belanja">🛍️ Belanja</option>
               <option value="Tagihan">⚡ Tagihan</option>
               <option value="Gaji/Uang Saku">💰 Gaji/Uang Saku</option>
+              <option value="Saldo Bank/Fisik">🏦 Saldo Bank/Fisik</option>
               <option value="Lainnya">📌 Lainnya</option>
             </select>
           </div>
@@ -289,7 +306,7 @@
         <!-- Keterangan -->
         <div>
           <label class="block text-xs font-semibold text-gray-500 mb-1">Keterangan (Opsional)</label>
-          <input type="text" id="txNote" placeholder="Contoh: Nasi goreng, bensin, uang saku..."
+          <input type="text" id="txNote" placeholder="Contoh: Saldo awal bank & tunai, makan..."
             class="w-full px-3.5 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-blue-500" />
         </div>
 
@@ -326,7 +343,7 @@
                 class="w-full pl-10 pr-4 py-2.5 bg-white border border-blue-200 rounded-xl text-lg font-extrabold text-gray-900 focus:outline-none focus:border-blue-500" />
             </div>
             <p class="text-[11px] text-blue-700/80 mt-1">
-              Setiap pemasukan yang dicatat akan otomatis menambah saldo & surplus harian di luar patokan ini.
+              <strong>Pemasukan</strong> menambah surplus harian. <strong>Saldo Awal</strong> dihitung ke Saldo Riil tanpa mengubah jatah harian.
             </p>
           </div>
 
@@ -458,7 +475,6 @@
     // =========================================================================
     const STORAGE_KEY = 'sakuharian_finance_v2';
 
-    // Mendapatkan tanggal lokal dalam format YYYY-MM-DD
     function getLocalTodayStr() {
       const now = new Date();
       const y = now.getFullYear();
@@ -468,28 +484,23 @@
     }
 
     function getCurrentMonthStr() {
-      return getLocalTodayStr().slice(0, 7); // YYYY-MM
+      return getLocalTodayStr().slice(0, 7);
     }
 
     function createDefaultState() {
       const today = getLocalTodayStr();
       return {
         selectedMonth: today.slice(0, 7),
-        // Target budget per bulan: { "2026-12": 1000000 }
         budgets: {},
-        // Jatah harian kustom (default 32.000 jika autoDaily false)
         customDailyBase: 32000,
         autoDaily: false,
-        // Tanggal mulai hitung jatah (default hari ini agar mulai bersih dari 1 jatah harian)
         startDate: today,
-        // Array transaksi: kosong dari awal (0 transaksi)
         transactions: []
       };
     }
 
     let appState = createDefaultState();
 
-    // Muat data dari localStorage
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -507,7 +518,6 @@
             transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
           };
         } else {
-          // Simpan state awal yang bersih ke localStorage
           saveState();
         }
       } catch (e) {
@@ -559,7 +569,7 @@
     }
 
     // =========================================================================
-    // LOGIKA INTI: JATAH HARIAN + ROLLOVER + BONUS PEMASUKAN
+    // LOGIKA INTI: JATAH HARIAN + ROLLOVER + PEMASUKAN + SALDO AWAL TERPISAH
     // =========================================================================
     function getMonthBudget(monthStr) {
       return appState.budgets[monthStr] !== undefined ? appState.budgets[monthStr] : 1000000;
@@ -592,14 +602,17 @@
       // Filter transaksi pada bulan terpilih
       const monthTxs = appState.transactions.filter(t => t.date && t.date.startsWith(monthStr));
 
-      let totalIncome = 0;
-      let totalExpense = 0;
+      let totalInitial = 0; // Saldo Awal / Tabungan (tidak masuk jatah harian)
+      let totalIncome = 0;  // Pemasukan tambahan (masuk surplus jatah harian)
+      let totalExpense = 0; // Pengeluaran
       const expenseByDay = {};
       const incomeByDay = {};
 
       monthTxs.forEach(tx => {
         const dayNum = parseInt(tx.date.split('-')[2], 10);
-        if (tx.type === 'income') {
+        if (tx.type === 'initial') {
+          totalInitial += tx.amount;
+        } else if (tx.type === 'income') {
           totalIncome += tx.amount;
           incomeByDay[dayNum] = (incomeByDay[dayNum] || 0) + tx.amount;
         } else {
@@ -608,7 +621,7 @@
         }
       });
 
-      // Tentukan hari acuan akhir (bulan berjalan = hari ini; bulan lalu = akhir bulan; bulan depan = tgl 1)
+      // Tentukan hari acuan akhir
       let referenceDay = 1;
       const isCurrentMonth = (monthStr === currentMonthStr);
       const isPastMonth = (monthStr < currentMonthStr);
@@ -621,7 +634,7 @@
         referenceDay = 1;
       }
 
-      // Tentukan hari mulai hitung (startDay) di dalam bulan terpilih
+      // Tentukan hari mulai hitung (startDay)
       const startDateStr = appState.startDate || todayStr;
       let startDay = 1;
       if (startDateStr.startsWith(monthStr)) {
@@ -634,7 +647,7 @@
         startDay = referenceDay;
       }
 
-      // Hitung pengeluaran & pemasukan dari startDay sampai kemarin (referenceDay - 1)
+      // Hitung pengeluaran & pemasukan reguler dari startDay sampai kemarin
       let spentBeforeToday = 0;
       let incomeBeforeToday = 0;
       for (let d = startDay; d < referenceDay; d++) {
@@ -642,34 +655,37 @@
         incomeBeforeToday += (incomeByDay[d] || 0);
       }
 
-      // Jumlah hari sebelum hari ini sejak startDay
       const elapsedDaysBeforeToday = Math.max(0, referenceDay - startDay);
       const allowanceBeforeToday = dailyBase * elapsedDaysBeforeToday;
       const carryOverFromYesterday = (allowanceBeforeToday - spentBeforeToday) + incomeBeforeToday;
 
-      // Pemasukan & pengeluaran khusus pada referenceDay (hari ini)
       const incomeToday = incomeByDay[referenceDay] || 0;
       const spentToday = expenseByDay[referenceDay] || 0;
 
-      // Total surplus tambahan (dari sisa hemat kemarin + pemasukan kemarin + pemasukan hari ini)
+      // Total surplus tambahan (sisa hemat + pemasukan reguler, TANPA Saldo Awal)
       const totalExtraSurplus = carryOverFromYesterday + incomeToday;
 
-      // Jatah tersedia hari ini = Jatah dasar hari ini + totalExtraSurplus - pengeluaran hari ini
+      // Jatah tersedia hari ini
       const todayAvailableBeforeSpend = dailyBase + totalExtraSurplus;
       const todayRemaining = todayAvailableBeforeSpend - spentToday;
 
-      // Total dana bulanan (target dasar + semua pemasukan bulan ini)
-      const totalMonthlyPool = monthlyBudget + totalIncome;
+      // Total plafon jatah bulanan (Target dasar + pemasukan reguler)
+      const totalMonthlyAllowancePool = monthlyBudget + totalIncome;
+
+      // Total Saldo Riil di Bank + Fisik (Saldo Awal + Pemasukan - Pengeluaran)
+      const realBalance = totalInitial + totalIncome - totalExpense;
 
       return {
         monthStr,
         daysInMonth,
         monthlyBudget,
-        totalMonthlyPool,
+        totalMonthlyAllowancePool,
         dailyBase,
+        totalInitial,
         totalIncome,
         totalExpense,
-        monthlyRemaining: totalMonthlyPool - totalExpense,
+        realBalance,
+        monthlyRemaining: totalMonthlyAllowancePool - totalExpense,
         startDay,
         startDateStr,
         referenceDay,
@@ -681,9 +697,7 @@
         spentToday,
         todayAvailableBeforeSpend,
         todayRemaining,
-        monthTxs,
-        expenseByDay,
-        incomeByDay
+        monthTxs
       };
     }
 
@@ -693,12 +707,10 @@
     function renderApp() {
       const m = calculateRolloverMetrics();
 
-      // Update Header Tanggal & Pemilih Bulan
       document.getElementById('headerDateLabel').textContent = formatDateIndo(getLocalTodayStr());
       document.getElementById('monthSelector').value = m.monthStr;
       document.getElementById('dailyBaseInfo').textContent = `Jatah: ${formatRupiah(m.dailyBase)}/hari • Mulai ${formatShortDate(m.startDateStr)}`;
 
-      // Update Kartu Utama (Hero Card)
       const heroCard = document.getElementById('heroCard');
       const statusBadge = document.getElementById('statusBadge');
       const heroSubtitle = document.getElementById('heroSubtitle');
@@ -716,9 +728,7 @@
 
       if (m.isCurrentMonth) {
         heroSubtitle.textContent = `Sisa Jatah Hari Ini (Tgl ${m.referenceDay})`;
-        rolloverLabel.textContent = isFirstDay
-          ? `Surplus / Pemasukan`
-          : `Rollover & Pemasukan`;
+        rolloverLabel.textContent = isFirstDay ? `Surplus / Pemasukan` : `Rollover & Pemasukan`;
         todaySpentLabel.textContent = `Terpakai Hari Ini`;
       } else if (m.isPastMonth) {
         heroSubtitle.textContent = `Sisa Akumulasi Akhir Bulan`;
@@ -730,7 +740,6 @@
         todaySpentLabel.textContent = `Terpakai`;
       }
 
-      // Format totalExtraSurplus (+ / -)
       if (m.totalExtraSurplus > 0) {
         rolloverAmountDisplay.textContent = `+${formatRupiah(m.totalExtraSurplus)} (Surplus)`;
       } else if (m.totalExtraSurplus < 0) {
@@ -739,7 +748,6 @@
         rolloverAmountDisplay.textContent = isFirstDay ? 'Rp 0 (Hari Pertama)' : 'Rp 0 (Pas)';
       }
 
-      // Ubah warna & status kartu sesuai kondisi jatah hari ini
       if (m.todayRemaining < 0) {
         heroCard.className = 'rounded-3xl p-5 text-white shadow-lg transition-all duration-300 bg-gradient-to-br from-rose-500 to-red-600';
         statusBadge.innerHTML = '<i class="ph-fill ph-warning-circle"></i> Melebihi Jatah Hari Ini';
@@ -759,7 +767,6 @@
         }
       }
 
-      // Penjelasan dinamis di bagian bawah kartu utama
       if (isFirstDay && m.incomeToday === 0) {
         rolloverExplanation.textContent = `Hari ke-1 pencatatan (${formatShortDate(m.startDateStr)}). Jatah awal ${formatRupiah(m.dailyBase)}. Jika hemat atau ada pemasukan, otomatis menambah surplus.`;
       } else {
@@ -777,20 +784,23 @@
         rolloverExplanation.textContent = `${parts.join(' • ')} = Total jatah ${formatRupiah(m.todayAvailableBeforeSpend)}.`;
       }
 
-      // Update Ringkasan Bulanan
+      // Update Ringkasan Bulanan (Pemasukan, Pengeluaran, & Saldo Riil)
       document.getElementById('monthlyIncomeDisplay').textContent = formatRupiah(m.totalIncome);
       document.getElementById('monthlyExpenseDisplay').textContent = formatRupiah(m.totalExpense);
       
-      const remEl = document.getElementById('monthlyRemainingDisplay');
-      remEl.textContent = formatRupiah(m.monthlyRemaining);
-      remEl.className = m.monthlyRemaining < 0
+      const realBalEl = document.getElementById('realBalanceDisplay');
+      realBalEl.textContent = formatRupiah(m.realBalance);
+      realBalEl.className = m.realBalance < 0
         ? 'text-xs sm:text-sm font-bold text-rose-600 truncate'
-        : 'text-xs sm:text-sm font-bold text-gray-900 truncate';
+        : 'text-xs sm:text-sm font-bold text-blue-700 truncate';
 
-      // Progress bar bulanan (membandingkan pengeluaran terhadap total dana bulanan)
-      const pct = m.totalMonthlyPool > 0 ? Math.min(100, Math.round((m.totalExpense / m.totalMonthlyPool) * 100)) : 0;
-      const actualPct = m.totalMonthlyPool > 0 ? Math.round((m.totalExpense / m.totalMonthlyPool) * 100) : 0;
-      document.getElementById('budgetPercentText').textContent = `${actualPct}% dari ${formatRupiah(m.totalMonthlyPool)}`;
+      // Progress bar bulanan (pemakaian jatah bulanan)
+      const pct = m.totalMonthlyAllowancePool > 0 ? Math.min(100, Math.round((m.totalExpense / m.totalMonthlyAllowancePool) * 100)) : 0;
+      const actualPct = m.totalMonthlyAllowancePool > 0 ? Math.round((m.totalExpense / m.totalMonthlyAllowancePool) * 100) : 0;
+      document.getElementById('budgetPercentText').textContent = `${actualPct}% dari ${formatRupiah(m.totalMonthlyAllowancePool)}`;
+      document.getElementById('initialBalanceSubtitle').textContent = `Saldo Awal: ${formatRupiah(m.totalInitial)}`;
+      document.getElementById('remainingAllowanceSubtitle').textContent = `Sisa Jatah Bulanan: ${formatRupiah(m.monthlyRemaining)}`;
+
       const bar = document.getElementById('budgetProgressBar');
       bar.style.width = `${pct}%`;
       bar.className = actualPct > 100
@@ -799,7 +809,6 @@
           ? 'h-full bg-amber-500 rounded-full transition-all duration-500'
           : 'h-full bg-blue-600 rounded-full transition-all duration-500';
 
-      // Render Daftar Riwayat Transaksi Dikelompokkan Per Hari
       renderTransactionHistory(m);
     }
 
@@ -820,15 +829,14 @@
               <i class="ph-duotone ph-receipt"></i>
             </div>
             <p class="text-sm font-bold text-gray-800">Belum ada catatan</p>
-            <p class="text-xs text-gray-500 mt-1 max-w-[250px] mx-auto leading-relaxed">
-              Ketuk tombol <strong>Catat Pengeluaran</strong> atau <strong>Masuk</strong> di bawah untuk mulai mencatat keuanganmu sendiri.
+            <p class="text-xs text-gray-500 mt-1 max-w-[260px] mx-auto leading-relaxed">
+              Gunakan <strong>Saldo Awal</strong> untuk mencatat uang bank/fisik awal, lalu <strong>Keluar</strong> & <strong>Masuk</strong> untuk transaksi harian.
             </p>
           </div>
         `;
         return;
       }
 
-      // Kelompokkan berdasarkan tanggal
       const grouped = {};
       txs.forEach(tx => {
         if (!grouped[tx.date]) grouped[tx.date] = [];
@@ -846,7 +854,6 @@
         const netDayDiff = (metrics.dailyBase + dayIncome) - dayExpense;
         const isToday = dateStr === todayStr;
 
-        // Status badge per hari dibanding jatah dasar + pemasukan hari itu
         let dayStatusHtml = '';
         if (dayExpense > 0 || dayIncome > 0) {
           if (netDayDiff >= 0) {
@@ -858,7 +865,6 @@
 
         html += `
           <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <!-- Header Tanggal -->
             <div class="px-3.5 py-2.5 bg-gray-50/80 border-b border-gray-100 flex items-center justify-between">
               <div class="flex items-center gap-1.5">
                 <span class="text-xs font-bold text-gray-800">${isToday ? 'Hari Ini • ' : ''}${formatDateIndo(dateStr)}</span>
@@ -868,19 +874,26 @@
               </div>
             </div>
 
-            <!-- Item Transaksi -->
             <div class="divide-y divide-gray-100">
               ${dayItems.map(item => {
                 const isExp = item.type === 'expense';
+                const isInit = item.type === 'initial';
                 const iconMap = {
                   'Makan/Minum': 'ph-fork-knife text-orange-500 bg-orange-50',
                   'Transport': 'ph-moped text-blue-500 bg-blue-50',
                   'Belanja': 'ph-shopping-bag text-purple-500 bg-purple-50',
                   'Tagihan': 'ph-lightning text-amber-500 bg-amber-50',
                   'Gaji/Uang Saku': 'ph-money text-emerald-600 bg-emerald-50',
+                  'Saldo Bank/Fisik': 'ph-vault text-blue-600 bg-blue-50',
                   'Lainnya': 'ph-tag text-gray-600 bg-gray-100'
                 };
                 const iconClass = iconMap[item.category] || 'ph-tag text-gray-600 bg-gray-100';
+
+                const amountColor = isExp ? 'text-gray-900' : isInit ? 'text-blue-600' : 'text-emerald-600';
+                const amountPrefix = isExp ? '-' : '+';
+                const badgeTag = isInit
+                  ? '<span class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-50 text-blue-600">Saldo Awal</span>'
+                  : '';
 
                 return `
                   <div class="px-3.5 py-3 flex items-center justify-between gap-3">
@@ -889,13 +902,13 @@
                         <i class="ph-fill ${iconClass.split(' ')[0]} text-lg"></i>
                       </div>
                       <div class="min-w-0">
-                        <p class="text-sm font-semibold text-gray-900 truncate">${escapeHtml(item.note || item.category)}</p>
+                        <p class="text-sm font-semibold text-gray-900 truncate">${escapeHtml(item.note || item.category)}${badgeTag}</p>
                         <p class="text-[11px] text-gray-500">${escapeHtml(item.category)}</p>
                       </div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
-                      <span class="text-sm font-bold ${isExp ? 'text-gray-900' : 'text-emerald-600'}">
-                        ${isExp ? '-' : '+'}${formatRupiah(item.amount)}
+                      <span class="text-sm font-bold ${amountColor}">
+                        ${amountPrefix}${formatRupiah(item.amount)}
                       </span>
                       <button onclick="deleteTransaction('${item.id}')" aria-label="Hapus" class="ios-btn w-7 h-7 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center">
                         <i class="ph-bold ph-trash text-sm"></i>
@@ -943,24 +956,41 @@
       document.getElementById('txType').value = type;
       const btnExp = document.getElementById('btnTypeExpense');
       const btnInc = document.getElementById('btnTypeIncome');
+      const btnInit = document.getElementById('btnTypeInitial');
       const title = document.getElementById('modalTxTitle');
+      const helper = document.getElementById('txTypeHelperText');
       const submitBtn = document.getElementById('submitTxBtn');
       const catSelect = document.getElementById('txCategory');
 
+      // Reset semua tombol tab
+      btnExp.className = 'py-2 text-xs font-semibold rounded-lg text-gray-500 transition-all';
+      btnInc.className = 'py-2 text-xs font-semibold rounded-lg text-gray-500 transition-all';
+      btnInit.className = 'py-2 text-xs font-semibold rounded-lg text-gray-500 transition-all';
+
       if (type === 'expense') {
         btnExp.className = 'py-2 text-xs font-bold rounded-lg bg-white text-rose-600 shadow-sm transition-all';
-        btnInc.className = 'py-2 text-xs font-semibold rounded-lg text-gray-500 transition-all';
         title.textContent = 'Catat Pengeluaran';
+        helper.textContent = 'Mengurangi jatah belanja harian dan total saldo riil kamu.';
+        helper.className = 'text-[11px] text-rose-700 bg-rose-50/70 px-3 py-2 rounded-xl border border-rose-100';
         submitBtn.className = 'ios-btn w-full py-3.5 rounded-2xl bg-gray-900 text-white font-bold text-sm shadow-lg';
         submitBtn.textContent = 'Simpan Pengeluaran';
-        if (catSelect.value === 'Gaji/Uang Saku') catSelect.value = 'Makan/Minum';
-      } else {
+        if (catSelect.value === 'Gaji/Uang Saku' || catSelect.value === 'Saldo Bank/Fisik') catSelect.value = 'Makan/Minum';
+      } else if (type === 'income') {
         btnInc.className = 'py-2 text-xs font-bold rounded-lg bg-white text-emerald-600 shadow-sm transition-all';
-        btnExp.className = 'py-2 text-xs font-semibold rounded-lg text-gray-500 transition-all';
         title.textContent = 'Catat Pemasukan';
+        helper.textContent = 'Menambah surplus jatah harian dan menambah total saldo riil.';
+        helper.className = 'text-[11px] text-emerald-700 bg-emerald-50/70 px-3 py-2 rounded-xl border border-emerald-100';
         submitBtn.className = 'ios-btn w-full py-3.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-600/25';
         submitBtn.textContent = 'Simpan Pemasukan (+Surplus)';
         catSelect.value = 'Gaji/Uang Saku';
+      } else {
+        btnInit.className = 'py-2 text-xs font-bold rounded-lg bg-white text-blue-600 shadow-sm transition-all';
+        title.textContent = 'Catat Saldo Awal / Tabungan';
+        helper.textContent = 'Menghitung total uang bank + fisik ke Saldo Riil tanpa mengubah jatah Rp 32.000/hari.';
+        helper.className = 'text-[11px] text-blue-700 bg-blue-50/70 px-3 py-2 rounded-xl border border-blue-100';
+        submitBtn.className = 'ios-btn w-full py-3.5 rounded-2xl bg-blue-600 text-white font-bold text-sm shadow-lg shadow-blue-600/25';
+        submitBtn.textContent = 'Simpan Saldo Awal';
+        catSelect.value = 'Saldo Bank/Fisik';
       }
     }
 
@@ -1006,7 +1036,13 @@
       saveState();
       closeModal('transactionModal');
       renderApp();
-      showToast(type === 'expense' ? 'Pengeluaran dicatat' : 'Pemasukan menambah surplus');
+
+      const toastMsg = type === 'expense'
+        ? 'Pengeluaran dicatat'
+        : type === 'income'
+          ? 'Pemasukan menambah surplus'
+          : 'Saldo awal dicatat';
+      showToast(toastMsg);
     }
 
     function deleteTransaction(id) {
@@ -1204,7 +1240,6 @@
       }, 2400);
     }
 
-    // Inisialisasi saat halaman siap
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       renderApp();
