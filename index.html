@@ -87,7 +87,7 @@
         </button>
         <button type="button" id="tabLoansBtn" onclick="switchMainTab('loans')" class="py-1.5 text-xs font-semibold rounded-lg text-gray-600 flex items-center justify-center gap-1.5 transition-all">
           <span>Pinjam-Meminjam</span>
-          <span id="loanBadgeCount" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700">0</span>
+          <span id="loanBadgeCount" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700">0</span>
         </button>
       </div>
     </header>
@@ -190,7 +190,7 @@
         </div>
       </section>
 
-      <!-- Riwayat Transaksi (Tanpa Campur Pinjaman) -->
+      <!-- Riwayat Transaksi -->
       <section class="pt-1">
         <div class="flex items-center justify-between mb-2.5 px-1">
           <h3 class="text-base font-bold text-gray-900">Riwayat Transaksi</h3>
@@ -200,7 +200,7 @@
       </section>
     </main>
 
-    <!-- TAB 2: PINJAM-MEMINJAM (TERPISAH DARI PENGELUARAN) -->
+    <!-- TAB 2: PINJAM-MEMINJAM -->
     <main id="loansTab" class="flex-1 px-4 pt-4 space-y-3.5 hidden">
       <section class="grid grid-cols-2 gap-2.5">
         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-indigo-100">
@@ -252,7 +252,7 @@
     </div>
   </div>
 
-  <!-- MODAL 1: TRANSAKSI -->
+  <!-- MODAL 1: TAMBAH / EDIT TRANSAKSI -->
   <div id="transactionModal" class="fixed inset-0 z-50 hidden">
     <div onclick="closeModal('transactionModal')" class="sheet-backdrop fixed inset-0 bg-black/40 backdrop-blur-[2px] opacity-0"></div>
     <div class="sheet-panel fixed inset-x-0 bottom-0 max-w-md mx-auto bg-white rounded-t-3xl shadow-2xl transform translate-y-full p-5 max-h-[92vh] overflow-y-auto">
@@ -265,6 +265,7 @@
       </div>
 
       <form id="transactionForm" onsubmit="saveTransaction(event)" class="space-y-3.5">
+        <input type="hidden" id="editingTxId" value="" />
         <div class="grid grid-cols-4 p-1 bg-gray-100 rounded-xl gap-1">
           <button type="button" id="btnTypeExpense" onclick="setTxType('expense')" class="py-2 text-[11px] font-bold rounded-lg bg-white text-rose-600 shadow-sm">Keluar</button>
           <button type="button" id="btnTypeIncome" onclick="setTxType('income')" class="py-2 text-[11px] font-semibold rounded-lg text-gray-500">Masuk</button>
@@ -341,7 +342,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-gray-500 mb-1">Keterangan (Opsional)</label>
-          <input type="text" id="txNote" placeholder="Contoh: makan siang, parkir..."
+          <input type="text" id="txNote" placeholder="Contoh: makan siang, parkir, tf..."
             class="w-full px-3.5 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900" />
         </div>
 
@@ -352,19 +353,20 @@
     </div>
   </div>
 
-  <!-- MODAL 2: PINJAM-MEMINJAM -->
+  <!-- MODAL 2: TAMBAH / EDIT PINJAM-MEMINJAM -->
   <div id="loanModal" class="fixed inset-0 z-50 hidden">
     <div onclick="closeModal('loanModal')" class="sheet-backdrop fixed inset-0 bg-black/40 backdrop-blur-[2px] opacity-0"></div>
     <div class="sheet-panel fixed inset-x-0 bottom-0 max-w-md mx-auto bg-white rounded-t-3xl shadow-2xl transform translate-y-full p-5 max-h-[92vh] overflow-y-auto">
       <div class="w-10 h-1.5 bg-gray-300 rounded-full mx-auto mb-3.5"></div>
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-bold text-gray-900">Catat Pinjam-Meminjam</h3>
+        <h3 id="modalLoanTitle" class="text-lg font-bold text-gray-900">Catat Pinjam-Meminjam</h3>
         <button onclick="closeModal('loanModal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
           <i class="ph-bold ph-x"></i>
         </button>
       </div>
 
       <form id="loanForm" onsubmit="saveLoan(event)" class="space-y-3.5">
+        <input type="hidden" id="editingLoanId" value="" />
         <div class="grid grid-cols-2 p-1 bg-gray-100 rounded-xl gap-1">
           <button type="button" id="btnLoanReceivable" onclick="setLoanDirection('receivable')" class="py-2 text-xs font-bold rounded-lg bg-white text-indigo-700 shadow-sm">
             Piutang (Aku Minjemin)
@@ -415,7 +417,7 @@
             class="w-full px-3.5 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900" />
         </div>
 
-        <button type="submit" class="ios-btn w-full py-3.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow-lg shadow-indigo-600/25">
+        <button type="submit" id="submitLoanBtn" class="ios-btn w-full py-3.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm shadow-lg shadow-indigo-600/25">
           Simpan Catatan Pinjaman
         </button>
       </form>
@@ -667,16 +669,17 @@
     }
 
     function formatRupiah(num, withPrefix = true) {
-      const isNeg = num < 0;
-      const absVal = Math.round(Math.abs(num));
+      const n = Number(num) || 0;
+      const isNeg = n < 0;
+      const absVal = Math.round(Math.abs(n));
       const formatted = absVal.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
       if (!withPrefix) return (isNeg ? '-' : '') + formatted;
       return (isNeg ? '-Rp ' : 'Rp ') + formatted;
     }
 
     function parseRupiah(str) {
-      if (typeof str === 'number') return str;
-      const cleaned = String(str).replace(/[^0-9]/g, '');
+      if (typeof str === 'number') return Number.isFinite(str) ? str : 0;
+      const cleaned = String(str || '').replace(/[^0-9]/g, '');
       return cleaned ? parseInt(cleaned, 10) : 0;
     }
 
@@ -748,26 +751,26 @@
       let bankBalance = 0;
       let cashBalance = 0;
 
-      // Saldo dompet dari transaksi (pengeluaran/pemasukan/saldo awal/pindah)
       appState.transactions.forEach(tx => {
         if (!tx.date || tx.date > maxMonthDate) return;
         const wallet = tx.wallet === 'cash' ? 'cash' : 'bank';
+        const amt = Number(tx.amount) || 0;
         if (tx.type === 'initial' || tx.type === 'income') {
-          if (wallet === 'cash') cashBalance += tx.amount; else bankBalance += tx.amount;
+          if (wallet === 'cash') cashBalance += amt; else bankBalance += amt;
         } else if (tx.type === 'expense') {
-          if (wallet === 'cash') cashBalance -= tx.amount; else bankBalance -= tx.amount;
+          if (wallet === 'cash') cashBalance -= amt; else bankBalance -= amt;
         } else if (tx.type === 'transfer') {
-          if (tx.transferDir === 'cash_to_bank') { cashBalance -= tx.amount; bankBalance += tx.amount; }
-          else { bankBalance -= tx.amount; cashBalance += tx.amount; }
+          if (tx.transferDir === 'cash_to_bank') { cashBalance -= amt; bankBalance += amt; }
+          else { bankBalance -= amt; cashBalance += amt; }
         }
       });
 
-      // Penyesuaian saldo dompet dari pinjam-meminjam (terpisah dari daftar pengeluaran)
       appState.loans.forEach(loan => {
         if (!loan.affectWallet) return;
         const wallet = loan.wallet === 'cash' ? 'cash' : 'bank';
-        const paid = loan.paidAmount || 0;
-        const remaining = Math.max(0, loan.amount - paid);
+        const amt = Number(loan.amount) || 0;
+        const paid = Number(loan.paidAmount) || 0;
+        const remaining = Math.max(0, amt - paid);
         if (loan.direction === 'receivable') {
           if (wallet === 'cash') cashBalance -= remaining; else bankBalance -= remaining;
         } else {
@@ -781,9 +784,10 @@
 
       monthTxs.forEach(tx => {
         const dayNum = parseInt(tx.date.split('-')[2], 10);
-        if (tx.type === 'initial') totalInitial += tx.amount;
-        else if (tx.type === 'income') { totalIncome += tx.amount; incomeByDay[dayNum] = (incomeByDay[dayNum] || 0) + tx.amount; }
-        else if (tx.type === 'expense') { totalExpense += tx.amount; expenseByDay[dayNum] = (expenseByDay[dayNum] || 0) + tx.amount; }
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === 'initial') totalInitial += amt;
+        else if (tx.type === 'income') { totalIncome += amt; incomeByDay[dayNum] = (incomeByDay[dayNum] || 0) + amt; }
+        else if (tx.type === 'expense') { totalExpense += amt; expenseByDay[dayNum] = (expenseByDay[dayNum] || 0) + amt; }
       });
 
       const totalRealPool = totalInitial + totalIncome;
@@ -827,7 +831,7 @@
       document.getElementById('monthSelector').value = m.monthStr;
       document.getElementById('dailyBaseInfo').textContent = `Jatah: ${formatRupiah(m.dailyBase)}/hari • Mulai ${formatShortDate(m.startDateStr)}`;
 
-      const activeLoansCount = appState.loans.filter(l => (l.paidAmount || 0) < l.amount).length;
+      const activeLoansCount = appState.loans.filter(l => (Number(l.amount) || 0) > 0 && (Number(l.paidAmount) || 0) < (Number(l.amount) || 0)).length;
       document.getElementById('loanBadgeCount').textContent = String(activeLoansCount);
 
       document.getElementById('todayRemainingDisplay').textContent = formatRupiah(m.todayRemaining);
@@ -880,17 +884,22 @@
           <div class="divide-y divide-gray-100">
             ${grouped[dateStr].map(item => {
               const isExp = item.type === 'expense';
-              const prefix = isExp ? '-' : item.type === 'transfer' ? '' : '+';
-              const walletLabel = item.wallet === 'cash' ? 'Dompet Fisik' : 'Bank Digital';
+              const isTrans = item.type === 'transfer';
+              const prefix = isExp ? '-' : isTrans ? '' : '+';
+              const walletLabel = isTrans
+                ? (item.transferDir === 'cash_to_bank' ? 'Fisik → Bank' : 'Bank → Fisik')
+                : (item.wallet === 'cash' ? 'Dompet Fisik' : 'Bank Digital');
+              const amountColor = isExp ? 'text-gray-900' : isTrans ? 'text-purple-600' : item.type === 'initial' ? 'text-blue-600' : 'text-emerald-600';
               return `
-                <div class="px-3.5 py-3 flex items-center justify-between gap-3">
+                <div class="px-3.5 py-3 flex items-center justify-between gap-2.5">
                   <div class="min-w-0">
                     <p class="text-sm font-semibold text-gray-900 truncate">${escapeHtml(item.note || item.category)}</p>
                     <p class="text-[11px] text-gray-400">${walletLabel} • ${escapeHtml(item.category)}</p>
                   </div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <span class="text-sm font-bold ${isExp ? 'text-gray-900' : 'text-emerald-600'}">${prefix}${formatRupiah(item.amount)}</span>
-                    <button onclick="deleteTransaction('${item.id}')" class="w-7 h-7 rounded-lg text-gray-400 hover:text-rose-600 flex items-center justify-center"><i class="ph-bold ph-trash text-sm"></i></button>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-sm font-bold ${amountColor} mr-0.5">${prefix}${formatRupiah(item.amount)}</span>
+                    <button onclick="openEditTransaction('${item.id}')" aria-label="Edit" class="w-7 h-7 rounded-lg text-blue-600 hover:bg-blue-50 flex items-center justify-center"><i class="ph-bold ph-pencil-simple text-sm"></i></button>
+                    <button onclick="deleteTransaction('${item.id}')" aria-label="Hapus" class="w-7 h-7 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center"><i class="ph-bold ph-trash text-sm"></i></button>
                   </div>
                 </div>`;
             }).join('')}
@@ -913,12 +922,32 @@
     }
 
     function openLoanModal(dir = 'receivable') {
+      document.getElementById('editingLoanId').value = '';
+      document.getElementById('modalLoanTitle').textContent = 'Catat Pinjam-Meminjam';
+      document.getElementById('submitLoanBtn').textContent = 'Simpan Catatan Pinjaman';
       setLoanDirection(dir);
       document.getElementById('loanPerson').value = '';
       document.getElementById('loanAmount').value = '';
+      document.getElementById('loanWallet').value = 'bank';
       document.getElementById('loanDueDate').value = '';
       document.getElementById('loanNote').value = '';
       document.getElementById('loanAffectWallet').checked = true;
+      openModal('loanModal');
+    }
+
+    function openEditLoan(id) {
+      const loan = appState.loans.find(l => l.id === id);
+      if (!loan) return;
+      document.getElementById('editingLoanId').value = loan.id;
+      document.getElementById('modalLoanTitle').textContent = 'Edit Catatan Pinjaman';
+      document.getElementById('submitLoanBtn').textContent = 'Update Pinjaman';
+      setLoanDirection(loan.direction || 'receivable');
+      document.getElementById('loanPerson').value = loan.person || '';
+      document.getElementById('loanAmount').value = formatRupiah(Number(loan.amount) || 0, false);
+      document.getElementById('loanWallet').value = loan.wallet === 'cash' ? 'cash' : 'bank';
+      document.getElementById('loanDueDate').value = loan.dueDate || '';
+      document.getElementById('loanNote').value = loan.note || '';
+      document.getElementById('loanAffectWallet').checked = loan.affectWallet !== false;
       openModal('loanModal');
     }
 
@@ -932,6 +961,7 @@
 
     function saveLoan(e) {
       e.preventDefault();
+      const editId = document.getElementById('editingLoanId').value;
       const direction = document.getElementById('loanDirection').value;
       const person = document.getElementById('loanPerson').value.trim();
       const amount = parseRupiah(document.getElementById('loanAmount').value);
@@ -941,37 +971,59 @@
       const note = document.getElementById('loanNote').value.trim();
 
       if (!person || amount <= 0) {
-        showToast('Lengkapi nama & nominal', 'error');
+        showToast('Lengkapi nama & nominal (> 0)', 'error');
         return;
       }
 
-      appState.loans.unshift({
-        id: 'loan_' + Date.now(),
-        direction,
-        person,
-        amount,
-        paidAmount: 0,
-        wallet,
-        dueDate,
-        affectWallet,
-        note,
-        createdAt: Date.now()
-      });
+      if (editId) {
+        const idx = appState.loans.findIndex(l => l.id === editId);
+        if (idx !== -1) {
+          const prevPaid = Math.min(Number(appState.loans[idx].paidAmount) || 0, amount);
+          appState.loans[idx] = {
+            ...appState.loans[idx],
+            direction,
+            person,
+            amount,
+            paidAmount: prevPaid,
+            wallet,
+            dueDate,
+            affectWallet,
+            note
+          };
+          showToast('Pinjaman diperbarui');
+        }
+      } else {
+        appState.loans.unshift({
+          id: 'loan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          direction,
+          person,
+          amount,
+          paidAmount: 0,
+          wallet,
+          dueDate,
+          affectWallet,
+          note,
+          createdAt: Date.now()
+        });
+        showToast('Catatan pinjaman disimpan');
+      }
 
       saveState();
       closeModal('loanModal');
       switchMainTab('loans');
       renderApp();
-      showToast('Catatan pinjaman disimpan');
     }
 
-    function settleLoan(id) {
+    function toggleLoanPaid(id) {
       const loan = appState.loans.find(l => l.id === id);
       if (!loan) return;
-      loan.paidAmount = loan.amount;
+      const amt = Number(loan.amount) || 0;
+      const paid = Number(loan.paidAmount) || 0;
+      const isPaid = amt > 0 && paid >= amt;
+      loan.paidAmount = isPaid ? 0 : amt;
       saveState();
       renderApp();
-      showToast('Pinjaman ditandai lunas');
+      showToast(isPaid ? 'Status dikembalikan ke aktif' : 'Pinjaman ditandai lunas');
     }
 
     function deleteLoan(id) {
@@ -982,11 +1034,11 @@
     }
 
     function renderLoans() {
-      const activeReceivable = appState.loans.filter(l => l.direction === 'receivable' && (l.paidAmount || 0) < l.amount);
-      const activePayable = appState.loans.filter(l => l.direction === 'payable' && (l.paidAmount || 0) < l.amount);
+      const activeReceivable = appState.loans.filter(l => l.direction === 'receivable' && (Number(l.amount) || 0) > 0 && (Number(l.paidAmount) || 0) < (Number(l.amount) || 0));
+      const activePayable = appState.loans.filter(l => l.direction === 'payable' && (Number(l.amount) || 0) > 0 && (Number(l.paidAmount) || 0) < (Number(l.amount) || 0));
 
-      const recTotal = activeReceivable.reduce((s, l) => s + (l.amount - (l.paidAmount || 0)), 0);
-      const payTotal = activePayable.reduce((s, l) => s + (l.amount - (l.paidAmount || 0)), 0);
+      const recTotal = activeReceivable.reduce((s, l) => s + Math.max(0, (Number(l.amount) || 0) - (Number(l.paidAmount) || 0)), 0);
+      const payTotal = activePayable.reduce((s, l) => s + Math.max(0, (Number(l.amount) || 0) - (Number(l.paidAmount) || 0)), 0);
 
       document.getElementById('receivableTotalDisplay').textContent = formatRupiah(recTotal);
       document.getElementById('receivableCountText').textContent = `${activeReceivable.length} aktif`;
@@ -1002,11 +1054,13 @@
       }
 
       container.innerHTML = filtered.map(l => {
-        const rem = Math.max(0, l.amount - (l.paidAmount || 0));
-        const isPaid = rem === 0;
+        const amt = Number(l.amount) || 0;
+        const paid = Number(l.paidAmount) || 0;
+        const rem = Math.max(0, amt - paid);
+        const isPaid = amt > 0 && rem === 0;
         const isRec = l.direction === 'receivable';
         return `
-          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 flex items-center justify-between gap-3">
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 flex items-center justify-between gap-2.5">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-sm font-bold text-gray-900">${escapeHtml(l.person)}</span>
@@ -1018,11 +1072,12 @@
               <p class="text-xs text-gray-500 mt-0.5">${escapeHtml(l.note || (l.wallet === 'cash' ? 'Dompet Fisik' : 'Bank Digital'))}${l.dueDate ? ` • Tempo ${formatShortDate(l.dueDate)}` : ''}</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <div class="text-right mr-1">
-                <p class="text-sm font-extrabold ${isPaid ? 'text-gray-400 line-through' : 'text-gray-900'}">${formatRupiah(rem)}</p>
+              <div class="text-right mr-0.5">
+                <p class="text-sm font-extrabold ${isPaid ? 'text-gray-400 line-through' : 'text-gray-900'}">${formatRupiah(isPaid ? amt : rem)}</p>
               </div>
-              ${!isPaid ? `<button onclick="settleLoan('${l.id}')" title="Tandai Lunas" class="px-2 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold">Lunas</button>` : ''}
-              <button onclick="deleteLoan('${l.id}')" class="w-7 h-7 rounded-lg text-gray-400 hover:text-rose-600 flex items-center justify-center"><i class="ph-bold ph-trash text-sm"></i></button>
+              <button onclick="openEditLoan('${l.id}')" aria-label="Edit Pinjaman" class="w-7 h-7 rounded-lg text-blue-600 hover:bg-blue-50 flex items-center justify-center"><i class="ph-bold ph-pencil-simple text-sm"></i></button>
+              <button onclick="toggleLoanPaid('${l.id}')" class="px-2 py-1.5 rounded-lg ${isPaid ? 'bg-gray-100 text-gray-700' : 'bg-emerald-50 text-emerald-700'} text-[11px] font-bold">${isPaid ? 'Batal' : 'Lunas'}</button>
+              <button onclick="deleteLoan('${l.id}')" aria-label="Hapus Pinjaman" class="w-7 h-7 rounded-lg text-gray-400 hover:text-rose-600 flex items-center justify-center"><i class="ph-bold ph-trash text-sm"></i></button>
             </div>
           </div>`;
       }).join('');
@@ -1032,6 +1087,8 @@
     // AKSI TRANSAKSI & PENGATURAN
     // =========================================================================
     function openAddTransaction(type = 'expense') {
+      document.getElementById('editingTxId').value = '';
+      document.getElementById('submitTxBtn').textContent = 'Simpan Transaksi';
       setTxType(type);
       setTxWallet('bank');
       setTransferDirection('bank_to_cash');
@@ -1039,6 +1096,22 @@
       document.getElementById('txNote').value = '';
       const today = getLocalTodayStr();
       document.getElementById('txDate').value = today.startsWith(appState.selectedMonth) ? today : `${appState.selectedMonth}-01`;
+      openModal('transactionModal');
+    }
+
+    function openEditTransaction(id) {
+      const tx = appState.transactions.find(t => t.id === id);
+      if (!tx) return;
+      document.getElementById('editingTxId').value = tx.id;
+      setTxType(tx.type || 'expense');
+      document.getElementById('modalTxTitle').textContent = 'Edit Transaksi';
+      document.getElementById('submitTxBtn').textContent = 'Update Transaksi';
+      setTxWallet(tx.wallet === 'cash' ? 'cash' : 'bank');
+      setTransferDirection(tx.transferDir === 'cash_to_bank' ? 'cash_to_bank' : 'bank_to_cash');
+      document.getElementById('txAmount').value = formatRupiah(Number(tx.amount) || 0, false);
+      document.getElementById('txCategory').value = tx.category || 'Lainnya';
+      document.getElementById('txDate').value = tx.date || getLocalTodayStr();
+      document.getElementById('txNote').value = tx.note || '';
       openModal('transactionModal');
     }
 
@@ -1059,7 +1132,24 @@
       const isTrans = type === 'transfer';
       document.getElementById('walletSelectorSection').classList.toggle('hidden', isTrans);
       document.getElementById('transferDirectionSection').classList.toggle('hidden', !isTrans);
-      document.getElementById('modalTxTitle').textContent = type === 'expense' ? 'Catat Pengeluaran' : type === 'income' ? 'Catat Pemasukan' : type === 'initial' ? 'Catat Saldo Awal' : 'Pindah Saldo';
+
+      const bE = document.getElementById('btnTypeExpense');
+      const bI = document.getElementById('btnTypeIncome');
+      const bN = document.getElementById('btnTypeInitial');
+      const bT = document.getElementById('btnTypeTransfer');
+      bE.className = 'py-2 text-[11px] font-semibold rounded-lg text-gray-500';
+      bI.className = 'py-2 text-[11px] font-semibold rounded-lg text-gray-500';
+      bN.className = 'py-2 text-[11px] font-semibold rounded-lg text-gray-500';
+      bT.className = 'py-2 text-[11px] font-semibold rounded-lg text-gray-500';
+
+      if (type === 'expense') bE.className = 'py-2 text-[11px] font-bold rounded-lg bg-white text-rose-600 shadow-sm';
+      else if (type === 'income') bI.className = 'py-2 text-[11px] font-bold rounded-lg bg-white text-emerald-600 shadow-sm';
+      else if (type === 'initial') bN.className = 'py-2 text-[11px] font-bold rounded-lg bg-white text-blue-600 shadow-sm';
+      else bT.className = 'py-2 text-[11px] font-bold rounded-lg bg-white text-purple-600 shadow-sm';
+
+      const isEdit = Boolean(document.getElementById('editingTxId').value);
+      const label = type === 'expense' ? 'Pengeluaran' : type === 'income' ? 'Pemasukan' : type === 'initial' ? 'Saldo Awal' : 'Pindah Saldo';
+      document.getElementById('modalTxTitle').textContent = (isEdit ? 'Edit ' : 'Catat ') + label;
     }
 
     function addQuickAmount(val) {
@@ -1069,28 +1159,51 @@
 
     function saveTransaction(e) {
       e.preventDefault();
+      const editId = document.getElementById('editingTxId').value;
       const type = document.getElementById('txType').value;
       const amount = parseRupiah(document.getElementById('txAmount').value);
       const date = document.getElementById('txDate').value;
-      if (!amount || !date) return showToast('Lengkapi nominal & tanggal', 'error');
+      const category = document.getElementById('txCategory').value;
+      const note = document.getElementById('txNote').value.trim();
+      const wallet = type === 'transfer' ? undefined : document.getElementById('txWallet').value;
+      const transferDir = type === 'transfer' ? document.getElementById('txTransferDir').value : undefined;
 
-      appState.transactions.push({
-        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        type,
-        wallet: type === 'transfer' ? undefined : document.getElementById('txWallet').value,
-        transferDir: type === 'transfer' ? document.getElementById('txTransferDir').value : undefined,
-        amount,
-        category: document.getElementById('txCategory').value,
-        note: document.getElementById('txNote').value.trim(),
-        date,
-        createdAt: Date.now()
-      });
+      if (!amount || amount <= 0 || !date) return showToast('Lengkapi nominal (> 0) & tanggal', 'error');
+
+      if (editId) {
+        const idx = appState.transactions.findIndex(t => t.id === editId);
+        if (idx !== -1) {
+          appState.transactions[idx] = {
+            ...appState.transactions[idx],
+            type,
+            wallet,
+            transferDir,
+            amount,
+            category,
+            note,
+            date
+          };
+          showToast('Transaksi diperbarui');
+        }
+      } else {
+        appState.transactions.push({
+          id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          type,
+          wallet,
+          transferDir,
+          amount,
+          category,
+          note,
+          date,
+          createdAt: Date.now()
+        });
+        showToast('Transaksi disimpan');
+      }
 
       appState.selectedMonth = date.slice(0, 7);
       saveState();
       closeModal('transactionModal');
       renderApp();
-      showToast('Transaksi disimpan');
     }
 
     function deleteTransaction(id) {
