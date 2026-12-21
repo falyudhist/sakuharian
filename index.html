@@ -639,6 +639,12 @@
 
     let appState = createEmptyState();
 
+    function normalizeLoan(l) {
+      const amt = Math.max(0, Number(l.amount) || 0);
+      const paid = Math.min(amt, Math.max(0, Number(l.paidAmount) || 0));
+      return { ...l, amount: amt, paidAmount: paid };
+    }
+
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -649,7 +655,7 @@
             ...def,
             ...parsed,
             transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-            loans: Array.isArray(parsed.loans) ? parsed.loans : []
+            loans: Array.isArray(parsed.loans) ? parsed.loans.map(normalizeLoan) : []
           };
         } else {
           appState = JSON.parse(JSON.stringify(INITIAL_BACKUP_SEED));
@@ -878,33 +884,50 @@
       const grouped = {};
       txs.forEach(tx => { (grouped[tx.date] = grouped[tx.date] || []).push(tx); });
 
-      container.innerHTML = Object.keys(grouped).sort((a, b) => b.localeCompare(a)).map(dateStr => `
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div class="px-3.5 py-2.5 bg-gray-50 border-b border-gray-100 text-xs font-bold text-gray-800">${formatDateIndo(dateStr)}</div>
-          <div class="divide-y divide-gray-100">
-            ${grouped[dateStr].map(item => {
-              const isExp = item.type === 'expense';
-              const isTrans = item.type === 'transfer';
-              const prefix = isExp ? '-' : isTrans ? '' : '+';
-              const walletLabel = isTrans
-                ? (item.transferDir === 'cash_to_bank' ? 'Fisik → Bank' : 'Bank → Fisik')
-                : (item.wallet === 'cash' ? 'Dompet Fisik' : 'Bank Digital');
-              const amountColor = isExp ? 'text-gray-900' : isTrans ? 'text-purple-600' : item.type === 'initial' ? 'text-blue-600' : 'text-emerald-600';
-              return `
-                <div class="px-3.5 py-3 flex items-center justify-between gap-2.5">
-                  <div class="min-w-0">
-                    <p class="text-sm font-semibold text-gray-900 truncate">${escapeHtml(item.note || item.category)}</p>
-                    <p class="text-[11px] text-gray-400">${walletLabel} • ${escapeHtml(item.category)}</p>
-                  </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <span class="text-sm font-bold ${amountColor} mr-0.5">${prefix}${formatRupiah(item.amount)}</span>
-                    <button onclick="openEditTransaction('${item.id}')" aria-label="Edit" class="w-7 h-7 rounded-lg text-blue-600 hover:bg-blue-50 flex items-center justify-center"><i class="ph-bold ph-pencil-simple text-sm"></i></button>
-                    <button onclick="deleteTransaction('${item.id}')" aria-label="Hapus" class="w-7 h-7 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center"><i class="ph-bold ph-trash text-sm"></i></button>
-                  </div>
-                </div>`;
-            }).join('')}
-          </div>
-        </div>`).join('');
+      container.innerHTML = Object.keys(grouped).sort((a, b) => b.localeCompare(a)).map(dateStr => {
+        const dayItems = grouped[dateStr];
+        const dayExpense = dayItems.filter(i => i.type === 'expense').reduce((s, i) => s + (Number(i.amount) || 0), 0);
+        const dayIncome = dayItems.filter(i => i.type === 'income').reduce((s, i) => s + (Number(i.amount) || 0), 0);
+        const netDayDiff = (metrics.dailyBase + dayIncome) - dayExpense;
+
+        let dayStatusHtml = '';
+        if (dayExpense > 0 || dayIncome > 0) {
+          dayStatusHtml = netDayDiff >= 0
+            ? `<span class="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Surplus +${formatRupiah(netDayDiff, false)}</span>`
+            : `<span class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">Lebih ${formatRupiah(Math.abs(netDayDiff), false)}</span>`;
+        }
+
+        return `
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="px-3.5 py-2.5 bg-gray-50 border-b border-gray-100 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-gray-800">${formatDateIndo(dateStr)}</span>
+              ${dayStatusHtml}
+            </div>
+            <div class="divide-y divide-gray-100">
+              ${dayItems.map(item => {
+                const isExp = item.type === 'expense';
+                const isTrans = item.type === 'transfer';
+                const prefix = isExp ? '-' : isTrans ? '' : '+';
+                const walletLabel = isTrans
+                  ? (item.transferDir === 'cash_to_bank' ? 'Fisik → Bank' : 'Bank → Fisik')
+                  : (item.wallet === 'cash' ? 'Dompet Fisik' : 'Bank Digital');
+                const amountColor = isExp ? 'text-gray-900' : isTrans ? 'text-purple-600' : item.type === 'initial' ? 'text-blue-600' : 'text-emerald-600';
+                return `
+                  <div class="px-3.5 py-3 flex items-center justify-between gap-2.5">
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold text-gray-900 truncate">${escapeHtml(item.note || item.category)}</p>
+                      <p class="text-[11px] text-gray-400">${walletLabel} • ${escapeHtml(item.category)}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span class="text-sm font-bold ${amountColor} mr-0.5">${prefix}${formatRupiah(item.amount)}</span>
+                      <button onclick="openEditTransaction('${item.id}')" aria-label="Edit" class="w-7 h-7 rounded-lg text-blue-600 hover:bg-blue-50 flex items-center justify-center"><i class="ph-bold ph-pencil-simple text-sm"></i></button>
+                      <button onclick="deleteTransaction('${item.id}')" aria-label="Hapus" class="w-7 h-7 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center"><i class="ph-bold ph-trash text-sm"></i></button>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }).join('');
     }
 
     // =========================================================================
@@ -979,7 +1002,7 @@
         const idx = appState.loans.findIndex(l => l.id === editId);
         if (idx !== -1) {
           const prevPaid = Math.min(Number(appState.loans[idx].paidAmount) || 0, amount);
-          appState.loans[idx] = {
+          appState.loans[idx] = normalizeLoan({
             ...appState.loans[idx],
             direction,
             person,
@@ -989,11 +1012,11 @@
             dueDate,
             affectWallet,
             note
-          };
+          });
           showToast('Pinjaman diperbarui');
         }
       } else {
-        appState.loans.unshift({
+        appState.loans.unshift(normalizeLoan({
           id: 'loan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
           direction,
           person,
@@ -1004,7 +1027,7 @@
           affectWallet,
           note,
           createdAt: Date.now()
-        });
+        }));
         showToast('Catatan pinjaman disimpan');
       }
 
@@ -1034,18 +1057,19 @@
     }
 
     function renderLoans() {
-      const activeReceivable = appState.loans.filter(l => l.direction === 'receivable' && (Number(l.amount) || 0) > 0 && (Number(l.paidAmount) || 0) < (Number(l.amount) || 0));
-      const activePayable = appState.loans.filter(l => l.direction === 'payable' && (Number(l.amount) || 0) > 0 && (Number(l.paidAmount) || 0) < (Number(l.amount) || 0));
+      const normalizedLoans = appState.loans.map(normalizeLoan);
+      const activeReceivable = normalizedLoans.filter(l => l.direction === 'receivable' && l.amount > 0 && l.paidAmount < l.amount);
+      const activePayable = normalizedLoans.filter(l => l.direction === 'payable' && l.amount > 0 && l.paidAmount < l.amount);
 
-      const recTotal = activeReceivable.reduce((s, l) => s + Math.max(0, (Number(l.amount) || 0) - (Number(l.paidAmount) || 0)), 0);
-      const payTotal = activePayable.reduce((s, l) => s + Math.max(0, (Number(l.amount) || 0) - (Number(l.paidAmount) || 0)), 0);
+      const recTotal = activeReceivable.reduce((s, l) => s + (l.amount - l.paidAmount), 0);
+      const payTotal = activePayable.reduce((s, l) => s + (l.amount - l.paidAmount), 0);
 
       document.getElementById('receivableTotalDisplay').textContent = formatRupiah(recTotal);
       document.getElementById('receivableCountText').textContent = `${activeReceivable.length} aktif`;
       document.getElementById('payableTotalDisplay').textContent = formatRupiah(payTotal);
       document.getElementById('payableCountText').textContent = `${activePayable.length} aktif`;
 
-      const filtered = appState.loans.filter(l => activeLoanFilter === 'all' ? true : l.direction === activeLoanFilter);
+      const filtered = normalizedLoans.filter(l => activeLoanFilter === 'all' ? true : l.direction === activeLoanFilter);
       const container = document.getElementById('loansListContainer');
 
       if (!filtered.length) {
@@ -1054,10 +1078,8 @@
       }
 
       container.innerHTML = filtered.map(l => {
-        const amt = Number(l.amount) || 0;
-        const paid = Number(l.paidAmount) || 0;
-        const rem = Math.max(0, amt - paid);
-        const isPaid = amt > 0 && rem === 0;
+        const rem = Math.max(0, l.amount - l.paidAmount);
+        const isPaid = l.amount > 0 && rem === 0;
         const isRec = l.direction === 'receivable';
         return `
           <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 flex items-center justify-between gap-2.5">
@@ -1067,16 +1089,18 @@
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isRec ? 'bg-indigo-50 text-indigo-700' : 'bg-orange-50 text-orange-700'}">
                   ${isRec ? 'Piutang' : 'Utang'}
                 </span>
-                ${isPaid ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Lunas</span>' : ''}
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                  ${isPaid ? 'Lunas' : 'Aktif'}
+                </span>
               </div>
               <p class="text-xs text-gray-500 mt-0.5">${escapeHtml(l.note || (l.wallet === 'cash' ? 'Dompet Fisik' : 'Bank Digital'))}${l.dueDate ? ` • Tempo ${formatShortDate(l.dueDate)}` : ''}</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <div class="text-right mr-0.5">
-                <p class="text-sm font-extrabold ${isPaid ? 'text-gray-400 line-through' : 'text-gray-900'}">${formatRupiah(isPaid ? amt : rem)}</p>
+                <p class="text-sm font-extrabold ${isPaid ? 'text-gray-400 line-through' : 'text-gray-900'}">${formatRupiah(isPaid ? l.amount : rem)}</p>
               </div>
               <button onclick="openEditLoan('${l.id}')" aria-label="Edit Pinjaman" class="w-7 h-7 rounded-lg text-blue-600 hover:bg-blue-50 flex items-center justify-center"><i class="ph-bold ph-pencil-simple text-sm"></i></button>
-              <button onclick="toggleLoanPaid('${l.id}')" class="px-2 py-1.5 rounded-lg ${isPaid ? 'bg-gray-100 text-gray-700' : 'bg-emerald-50 text-emerald-700'} text-[11px] font-bold">${isPaid ? 'Batal' : 'Lunas'}</button>
+              <button onclick="toggleLoanPaid('${l.id}')" class="px-2 py-1.5 rounded-lg border ${isPaid ? 'border-gray-200 bg-gray-50 text-gray-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700'} text-[11px] font-bold">${isPaid ? 'Batal' : 'Lunaskan'}</button>
               <button onclick="deleteLoan('${l.id}')" aria-label="Hapus Pinjaman" class="w-7 h-7 rounded-lg text-gray-400 hover:text-rose-600 flex items-center justify-center"><i class="ph-bold ph-trash text-sm"></i></button>
             </div>
           </div>`;
@@ -1173,29 +1197,13 @@
       if (editId) {
         const idx = appState.transactions.findIndex(t => t.id === editId);
         if (idx !== -1) {
-          appState.transactions[idx] = {
-            ...appState.transactions[idx],
-            type,
-            wallet,
-            transferDir,
-            amount,
-            category,
-            note,
-            date
-          };
+          appState.transactions[idx] = { ...appState.transactions[idx], type, wallet, transferDir, amount, category, note, date };
           showToast('Transaksi diperbarui');
         }
       } else {
         appState.transactions.push({
           id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          type,
-          wallet,
-          transferDir,
-          amount,
-          category,
-          note,
-          date,
-          createdAt: Date.now()
+          type, wallet, transferDir, amount, category, note, date, createdAt: Date.now()
         });
         showToast('Transaksi disimpan');
       }
@@ -1278,7 +1286,11 @@
         try {
           const imported = JSON.parse(e.target.result);
           if (imported && Array.isArray(imported.transactions)) {
-            appState = { ...createEmptyState(), ...imported, loans: Array.isArray(imported.loans) ? imported.loans : [] };
+            appState = {
+              ...createEmptyState(),
+              ...imported,
+              loans: Array.isArray(imported.loans) ? imported.loans.map(normalizeLoan) : []
+            };
             saveState();
             closeModal('settingsModal');
             renderApp();
