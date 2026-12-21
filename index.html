@@ -215,6 +215,17 @@
         </div>
       </section>
 
+      <!-- Kolom Pencarian -->
+      <div class="relative">
+        <i class="ph-bold ph-magnifying-glass text-gray-400 text-base absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input type="text" id="loanSearchInput" oninput="handleLoanSearch(this.value)" placeholder="Cari nama atau catatan (misal: bunda, grabcar)..."
+          class="w-full pl-10 pr-9 py-2.5 bg-white border border-gray-200/80 rounded-2xl text-xs font-medium text-gray-900 shadow-sm focus:outline-none focus:border-indigo-500" />
+        <button type="button" id="clearLoanSearchBtn" onclick="clearLoanSearch()" aria-label="Hapus pencarian"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+          <i class="ph-bold ph-x text-xs"></i>
+        </button>
+      </div>
+
       <div class="flex items-center justify-between gap-2">
         <div class="flex gap-1.5 bg-white p-1 rounded-xl border border-gray-100 shadow-sm">
           <button type="button" id="loanFilterAll" onclick="setLoanFilter('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gray-900 text-white">Semua</button>
@@ -226,7 +237,7 @@
         </button>
       </div>
 
-      <div id="loansListContainer" class="space-y-2.5 pb-6"></div>
+      <div id="loansListContainer" class="space-y-3 pb-6"></div>
     </main>
 
     <!-- Bottom Bar -->
@@ -379,7 +390,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-gray-500 mb-1">Nama Teman / Pihak</label>
-          <input type="text" id="loanPerson" required placeholder="Contoh: Budi, Wafi, Kakak..."
+          <input type="text" id="loanPerson" required placeholder="Contoh: bunda, Wafi, Kakak..."
             class="w-full px-3.5 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-900" />
         </div>
 
@@ -413,7 +424,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-gray-500 mb-1">Catatan (Opsional)</label>
-          <input type="text" id="loanNote" placeholder="Contoh: patungan tiket, bensin..."
+          <input type="text" id="loanNote" placeholder="Contoh: tf dobel, grabcar, patungan..."
             class="w-full px-3.5 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900" />
         </div>
 
@@ -614,6 +625,7 @@
 
     let activeMainTab = 'overview';
     let activeLoanFilter = 'all';
+    let loanSearchQuery = '';
 
     function getLocalTodayStr() {
       const now = new Date();
@@ -931,8 +943,21 @@
     }
 
     // =========================================================================
-    // LOGIKA PINJAM-MEMINJAM
+    // LOGIKA PINJAM-MEMINJAM (GROUP BY NAMA + SEARCH + TOGGLE LUNAS)
     // =========================================================================
+    function handleLoanSearch(val) {
+      loanSearchQuery = String(val || '');
+      document.getElementById('clearLoanSearchBtn').classList.toggle('hidden', !loanSearchQuery.trim());
+      renderLoans();
+    }
+
+    function clearLoanSearch() {
+      loanSearchQuery = '';
+      document.getElementById('loanSearchInput').value = '';
+      document.getElementById('clearLoanSearchBtn').classList.add('hidden');
+      renderLoans();
+    }
+
     function setLoanFilter(filter) {
       activeLoanFilter = filter;
       ['all', 'receivable', 'payable'].forEach(f => {
@@ -1037,16 +1062,14 @@
       renderApp();
     }
 
-    function toggleLoanPaid(id) {
+    function setLoanPaidStatus(id, isPaidChecked) {
       const loan = appState.loans.find(l => l.id === id);
       if (!loan) return;
       const amt = Number(loan.amount) || 0;
-      const paid = Number(loan.paidAmount) || 0;
-      const isPaid = amt > 0 && paid >= amt;
-      loan.paidAmount = isPaid ? 0 : amt;
+      loan.paidAmount = isPaidChecked ? amt : 0;
       saveState();
       renderApp();
-      showToast(isPaid ? 'Status dikembalikan ke aktif' : 'Pinjaman ditandai lunas');
+      showToast(isPaidChecked ? 'Ditandai Lunas' : 'Dikembalikan ke Belum Lunas');
     }
 
     function deleteLoan(id) {
@@ -1069,39 +1092,103 @@
       document.getElementById('payableTotalDisplay').textContent = formatRupiah(payTotal);
       document.getElementById('payableCountText').textContent = `${activePayable.length} aktif`;
 
-      const filtered = normalizedLoans.filter(l => activeLoanFilter === 'all' ? true : l.direction === activeLoanFilter);
+      const q = loanSearchQuery.trim().toLowerCase();
+      const filtered = normalizedLoans.filter(l => {
+        if (activeLoanFilter !== 'all' && l.direction !== activeLoanFilter) return false;
+        if (!q) return true;
+        const hay = `${l.person || ''} ${l.note || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+
       const container = document.getElementById('loansListContainer');
 
       if (!filtered.length) {
-        container.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center border border-gray-100"><p class="text-sm font-bold text-gray-800">Belum ada catatan pinjam-meminjam</p></div>`;
+        container.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center border border-gray-100"><p class="text-sm font-bold text-gray-800">${q ? 'Tidak ditemukan hasil pencarian' : 'Belum ada catatan pinjam-meminjam'}</p></div>`;
         return;
       }
 
-      container.innerHTML = filtered.map(l => {
-        const rem = Math.max(0, l.amount - l.paidAmount);
-        const isPaid = l.amount > 0 && rem === 0;
-        const isRec = l.direction === 'receivable';
+      // Kelompokkan berdasarkan nama (case-insensitive)
+      const groupsMap = new Map();
+      filtered.forEach(l => {
+        const key = (l.person || 'Tanpa Nama').trim().toLowerCase();
+        if (!groupsMap.has(key)) {
+          groupsMap.set(key, {
+            displayName: (l.person || 'Tanpa Nama').trim(),
+            items: []
+          });
+        }
+        groupsMap.get(key).items.push(l);
+      });
+
+      const groups = Array.from(groupsMap.values());
+
+      container.innerHTML = groups.map(group => {
+        const activeItems = group.items.filter(i => i.amount > 0 && i.paidAmount < i.amount);
+        const totalRecActive = activeItems.filter(i => i.direction === 'receivable').reduce((s, i) => s + (i.amount - i.paidAmount), 0);
+        const totalPayActive = activeItems.filter(i => i.direction === 'payable').reduce((s, i) => s + (i.amount - i.paidAmount), 0);
+        const allPaid = activeItems.length === 0;
+
+        let summaryHtml = '';
+        if (allPaid) {
+          summaryHtml = `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Semua Lunas</span>`;
+        } else if (totalRecActive > 0 && totalPayActive === 0) {
+          summaryHtml = `<div class="text-right"><p class="text-[10px] font-semibold text-indigo-600">Total Piutang</p><p class="text-sm font-extrabold text-gray-900">${formatRupiah(totalRecActive)}</p></div>`;
+        } else if (totalPayActive > 0 && totalRecActive === 0) {
+          summaryHtml = `<div class="text-right"><p class="text-[10px] font-semibold text-orange-600">Total Utang</p><p class="text-sm font-extrabold text-gray-900">${formatRupiah(totalPayActive)}</p></div>`;
+        } else {
+          summaryHtml = `<div class="text-right"><p class="text-[10px] font-semibold text-indigo-600">Piutang ${formatRupiah(totalRecActive)}</p><p class="text-[10px] font-semibold text-orange-600">Utang ${formatRupiah(totalPayActive)}</p></div>`;
+        }
+
+        const itemsHtml = group.items.map(l => {
+          const rem = Math.max(0, l.amount - l.paidAmount);
+          const isPaid = l.amount > 0 && rem === 0;
+          const isRec = l.direction === 'receivable';
+          return `
+            <div class="px-3.5 py-3 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isRec ? 'bg-indigo-50 text-indigo-700' : 'bg-orange-50 text-orange-700'}">
+                    ${isRec ? 'Piutang' : 'Utang'}
+                  </span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                    ${isPaid ? 'Lunas' : 'Aktif'}
+                  </span>
+                </div>
+                <p class="text-xs font-semibold ${isPaid ? 'text-gray-400 line-through' : 'text-gray-800'} mt-1 truncate">${escapeHtml(l.note || (l.wallet === 'cash' ? 'Dompet Fisik' : 'Bank Digital'))}</p>
+                ${l.dueDate ? `<p class="text-[10px] text-gray-400 mt-0.5">Tempo ${formatShortDate(l.dueDate)}</p>` : ''}
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="text-right">
+                  <p class="text-sm font-extrabold ${isPaid ? 'text-gray-400 line-through' : 'text-gray-900'}">${formatRupiah(isPaid ? l.amount : rem)}</p>
+                  <label class="inline-flex items-center justify-end gap-1.5 mt-1 cursor-pointer select-none">
+                    <span class="text-[10px] font-semibold ${isPaid ? 'text-emerald-700' : 'text-gray-500'}">${isPaid ? 'Lunas' : 'Belum'}</span>
+                    <span class="relative inline-flex items-center">
+                      <input type="checkbox" ${isPaid ? 'checked' : ''} onchange="setLoanPaidStatus('${l.id}', this.checked)" class="sr-only peer" />
+                      <span class="w-9 h-5 bg-gray-200 rounded-full peer peer-checked:bg-emerald-500 transition-colors"></span>
+                      <span class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-4"></span>
+                    </span>
+                  </label>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <button onclick="openEditLoan('${l.id}')" aria-label="Edit Pinjaman" class="w-7 h-7 rounded-lg text-blue-600 hover:bg-blue-50 flex items-center justify-center"><i class="ph-bold ph-pencil-simple text-sm"></i></button>
+                  <button onclick="deleteLoan('${l.id}')" aria-label="Hapus Pinjaman" class="w-7 h-7 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center"><i class="ph-bold ph-trash text-sm"></i></button>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+
         return `
-          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 flex items-center justify-between gap-2.5">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-sm font-bold text-gray-900">${escapeHtml(l.person)}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isRec ? 'bg-indigo-50 text-indigo-700' : 'bg-orange-50 text-orange-700'}">
-                  ${isRec ? 'Piutang' : 'Utang'}
-                </span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                  ${isPaid ? 'Lunas' : 'Aktif'}
-                </span>
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="px-3.5 py-2.5 bg-gray-50 border-b border-gray-100 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-sm font-extrabold text-gray-900 truncate">${escapeHtml(group.displayName)}</p>
+                <p class="text-[10px] text-gray-500">${group.items.length} catatan • ${activeItems.length} belum lunas</p>
               </div>
-              <p class="text-xs text-gray-500 mt-0.5">${escapeHtml(l.note || (l.wallet === 'cash' ? 'Dompet Fisik' : 'Bank Digital'))}${l.dueDate ? ` • Tempo ${formatShortDate(l.dueDate)}` : ''}</p>
+              ${summaryHtml}
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <div class="text-right mr-0.5">
-                <p class="text-sm font-extrabold ${isPaid ? 'text-gray-400 line-through' : 'text-gray-900'}">${formatRupiah(isPaid ? l.amount : rem)}</p>
-              </div>
-              <button onclick="openEditLoan('${l.id}')" aria-label="Edit Pinjaman" class="w-7 h-7 rounded-lg text-blue-600 hover:bg-blue-50 flex items-center justify-center"><i class="ph-bold ph-pencil-simple text-sm"></i></button>
-              <button onclick="toggleLoanPaid('${l.id}')" class="px-2 py-1.5 rounded-lg border ${isPaid ? 'border-gray-200 bg-gray-50 text-gray-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700'} text-[11px] font-bold">${isPaid ? 'Batal' : 'Lunaskan'}</button>
-              <button onclick="deleteLoan('${l.id}')" aria-label="Hapus Pinjaman" class="w-7 h-7 rounded-lg text-gray-400 hover:text-rose-600 flex items-center justify-center"><i class="ph-bold ph-trash text-sm"></i></button>
+            <div class="divide-y divide-gray-100">
+              ${itemsHtml}
             </div>
           </div>`;
       }).join('');
